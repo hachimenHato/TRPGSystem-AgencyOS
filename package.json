@@ -29,7 +29,7 @@
     "express": "^4.21.2",
     "howler": "^2.2.4",
     "jsonwebtoken": "^9.0.2",
-    "lucide": "^1.25.0",
+    "lucide": "^1.26.0",
     "markdown-it": "^14.3.0",
     "multer": "^2.2.0",
     "mysql2": "^3.23.0",
