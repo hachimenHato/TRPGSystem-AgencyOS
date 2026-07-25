@@ -19,7 +19,7 @@
     "@tldraw/tlschema": "5.2.5",
     "@tldraw/validate": "5.2.5",
     "lucide-react": "0.468.0",
-    "mysql2": "^3.23.0",
+    "mysql2": "^3.23.1",
     "parse5": "^8.0.1",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
