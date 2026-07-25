@@ -1,0 +1,9 @@
+Top-down Shooter Pack
+Copyright Kenney Vleugels (Kenney.nl)
+
+License: Creative Commons Zero (CC0 1.0)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+These assets may be used in personal and commercial projects. Attribution is
+not required; AgencyOS records the source to make maintenance and provenance
+clear.

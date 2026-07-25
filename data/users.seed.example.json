@@ -1,0 +1,11 @@
+{
+  "users": [
+    {
+      "username": "gm",
+      "password": "replace-with-a-strong-password",
+      "displayName": "总经理",
+      "role": "gm",
+      "agentId": null
+    }
+  ]
+}

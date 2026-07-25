@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人日程表 - 任务笔记</title>
+  <style>
+    :root {
+      --surface: #d4d0c8;
+      --surface-light: #efefef;
+      --surface-white: #fff;
+      --shadow: #808080;
+      --deep-shadow: #404040;
+      --title: #97001d;
+      --text: #111;
+      --muted: #555;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      overflow: hidden;
+      background: var(--surface);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      font-size: 13px;
+    }
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      padding: 6px;
+      gap: 5px;
+    }
+
+    .command-strip,
+    .statusbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 4px 6px;
+      border: 1px solid var(--shadow);
+      border-color: #fff var(--shadow) var(--shadow) #fff;
+      background: var(--surface);
+    }
+
+    .command-title {
+      min-width: 0;
+      margin-right: auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: Consolas, "Courier New", monospace;
+      font-weight: 700;
+    }
+
+    .command-button {
+      min-width: 68px;
+      height: 25px;
+      padding: 0 9px;
+      border: 2px solid var(--surface);
+      border-color: #fff var(--deep-shadow) var(--deep-shadow) #fff;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .command-button:active {
+      border-color: var(--deep-shadow) #fff #fff var(--deep-shadow);
+      padding: 1px 8px 0 10px;
+    }
+
+    .command-button.danger { color: #8b001b; }
+
+    .command-button[hidden] { display: none; }
+
+    .workspace {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 5px;
+    }
+
+    .index-pane,
+    .editor-pane,
+    .preview-pane {
+      min-width: 0;
+      min-height: 0;
+      border: 2px solid var(--shadow);
+      border-color: var(--shadow) #fff #fff var(--shadow);
+      background: var(--surface-light);
+    }
+
+    .index-pane {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .pane-heading {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--shadow);
+      background: #c4c0b8;
+      color: #222;
+      font-weight: 700;
+    }
+
+    .note-list { overflow: auto; padding: 3px; }
+
+    .note-item {
+      width: 100%;
+      display: block;
+      padding: 7px 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .note-item:hover,
+    .note-item.active {
+      border-color: #fff;
+      background: #001f75;
+      color: #fff;
+    }
+
+    .note-item-title {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .note-item-time {
+      display: block;
+      margin-top: 2px;
+      opacity: 0.72;
+      font: 11px Consolas, monospace;
+    }
+
+    .document-pane {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 5px;
+    }
+
+    .title-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      border: 1px solid var(--shadow);
+      border-color: #fff var(--shadow) var(--shadow) #fff;
+      background: var(--surface);
+    }
+
+    .title-row label { font-weight: 700; }
+    .title-display {
+      min-width: 0;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      padding: 3px 7px;
+      overflow: hidden;
+      border: 2px solid var(--shadow);
+      border-color: var(--shadow) #fff #fff var(--shadow);
+      background: #fff;
+      color: #750016;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .title-display[hidden] { display: none; }
+    .title-input,
+    .content-input {
+      width: 100%;
+      border: 2px solid var(--shadow);
+      border-color: var(--shadow) #fff #fff var(--shadow);
+      background: var(--surface-white);
+      color: var(--text);
+      outline: 0;
+    }
+
+    .title-input { height: 28px; padding: 3px 6px; }
+
+    .document-content {
+      min-height: 0;
+      display: block;
+    }
+
+    .editor-pane,
+    .preview-pane {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .editor-pane[hidden],
+    .preview-pane[hidden] { display: none; }
+
+    .content-input {
+      height: 100%;
+      min-height: 0;
+      resize: none;
+      padding: 10px;
+      border: 0;
+      line-height: 1.6;
+    }
+
+    .preview {
+      min-height: 0;
+      overflow: auto;
+      padding: 10px 13px;
+      background: #fff;
+      line-height: 1.65;
+    }
+
+    .preview h1, .preview h2, .preview h3 {
+      margin: 0.8em 0 0.35em;
+      color: var(--title);
+    }
+
+    .preview p { margin: 0.45em 0; }
+    .preview blockquote {
+      margin: 0.65em 0;
+      padding: 5px 9px;
+      border-left: 4px solid var(--title);
+      background: #eee;
+      color: #444;
+    }
+
+    .preview code { padding: 1px 3px; background: #e4e4e4; font-family: Consolas, monospace; }
+    .empty { padding: 12px; color: var(--muted); font-family: Consolas, monospace; }
+    .statusbar { min-height: 25px; font: 11px Consolas, monospace; }
+    .statusbar span:first-child { flex: 1; }
+    .status-error { color: #a00020; }
+
+    @media (max-width: 820px) {
+      body { overflow: auto; }
+      .app { min-height: 100%; height: auto; }
+      .workspace { grid-template-columns: 1fr; }
+      .index-pane { max-height: 220px; }
+      .content-input, .preview { min-height: 320px; }
+      .command-title { display: none; }
+      .command-strip { flex-wrap: wrap; }
+    }
+  </style>
+  <link rel="stylesheet" href="ui-polish.css">
+</head>
+<body>
+  <main class="app">
+    <div class="command-strip">
+      <span class="command-title">PERSONAL SCHEDULE / 个人日程表 / 任务笔记</span>
+      <button type="button" class="command-button" id="newNoteBtn">新建</button>
+      <button type="button" class="command-button" id="editNoteBtn">编辑</button>
+      <button type="button" class="command-button" id="saveNoteBtn" hidden>保存</button>
+      <button type="button" class="command-button danger" id="deleteNoteBtn">删除</button>
+    </div>
+
+    <div class="workspace">
+      <aside class="index-pane">
+        <div class="pane-heading">任务索引</div>
+        <div class="note-list" id="noteList"><div class="empty">正在读取任务笔记...</div></div>
+      </aside>
+
+      <section class="document-pane">
+        <div class="title-row">
+          <label for="noteTitle">标题</label>
+          <strong class="title-display" id="noteTitleDisplay">未命名任务笔记</strong>
+          <input class="title-input" id="noteTitle" maxlength="255" placeholder="未命名任务笔记" hidden>
+        </div>
+        <div class="document-content">
+          <section class="editor-pane" id="noteEditorPane" hidden>
+            <div class="pane-heading">编辑</div>
+            <textarea class="content-input" id="noteContent" spellcheck="false" placeholder="记录任务线索、NPC、场景或时间线。支持常用 Markdown 格式。"></textarea>
+          </section>
+          <section class="preview-pane" id="notePreviewPane">
+            <div class="pane-heading">预览</div>
+            <div class="preview" id="notePreview"></div>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <div class="statusbar">
+      <span id="statusText">就绪</span>
+      <span id="noteCount">0 条记录</span>
+    </div>
+  </main>
+
+  <script>
+    const noteList = document.getElementById('noteList');
+    const noteTitle = document.getElementById('noteTitle');
+    const noteTitleDisplay = document.getElementById('noteTitleDisplay');
+    const noteContent = document.getElementById('noteContent');
+    const notePreview = document.getElementById('notePreview');
+    const noteEditorPane = document.getElementById('noteEditorPane');
+    const notePreviewPane = document.getElementById('notePreviewPane');
+    const editNoteBtn = document.getElementById('editNoteBtn');
+    const saveNoteBtn = document.getElementById('saveNoteBtn');
+    const statusText = document.getElementById('statusText');
+    let notes = [];
+    let currentId = null;
+    let dirty = false;
+    let editMode = false;
+
+    function escapeHtml(value) {
+      const div = document.createElement('div');
+      div.textContent = String(value || '');
+      return div.innerHTML;
+    }
+
+    function renderInline(value) {
+      return escapeHtml(value)
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function renderMarkdown(value) {
+      const lines = String(value || '').split(/\r?\n/);
+      const output = [];
+      let listOpen = false;
+      const closeList = () => {
+        if (listOpen) output.push('</ul>');
+        listOpen = false;
+      };
+      lines.forEach(line => {
+        const heading = line.match(/^(#{1,3})\s+(.+)$/);
+        const list = line.match(/^[-*]\s+(.+)$/);
+        if (heading) {
+          closeList();
+          const level = heading[1].length;
+          output.push(`<h${level}>${renderInline(heading[2])}</h${level}>`);
+        } else if (list) {
+          if (!listOpen) output.push('<ul>');
+          listOpen = true;
+          output.push(`<li>${renderInline(list[1])}</li>`);
+        } else if (line.startsWith('> ')) {
+          closeList();
+          output.push(`<blockquote>${renderInline(line.slice(2))}</blockquote>`);
+        } else if (!line.trim()) {
+          closeList();
+        } else {
+          closeList();
+          output.push(`<p>${renderInline(line)}</p>`);
+        }
+      });
+      closeList();
+      return output.join('') || '<div class="empty">暂无内容</div>';
+    }
+
+    function formatTime(value) {
+      if (!value) return '—';
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('zh-CN');
+    }
+
+    function setStatus(message, isError = false) {
+      statusText.textContent = message;
+      statusText.classList.toggle('status-error', isError);
+    }
+
+    function setDirty(value) {
+      dirty = value;
+      setStatus(value ? '存在未保存修改' : (currentId ? (editMode ? '编辑中' : '已保存') : '新任务笔记'));
+    }
+
+    function renderPreview() {
+      notePreview.innerHTML = renderMarkdown(noteContent.value);
+      noteTitleDisplay.textContent = noteTitle.value.trim() || '未命名任务笔记';
+    }
+
+    function setEditMode(value, focus = false) {
+      editMode = Boolean(value);
+      noteEditorPane.hidden = !editMode;
+      notePreviewPane.hidden = editMode;
+      noteTitle.hidden = !editMode;
+      noteTitleDisplay.hidden = editMode;
+      editNoteBtn.hidden = editMode || !currentId;
+      saveNoteBtn.hidden = !editMode;
+      renderPreview();
+      setDirty(dirty);
+      if (editMode && focus) requestAnimationFrame(() => noteTitle.focus());
+    }
+
+    function renderList() {
+      document.getElementById('noteCount').textContent = `${notes.length} 条记录`;
+      noteList.innerHTML = notes.length ? notes.map(note => `
+        <button type="button" class="note-item ${String(note.id) === String(currentId) ? 'active' : ''}" data-note-id="${escapeHtml(note.id)}">
+          <span class="note-item-title">${escapeHtml(note.title || note.name || '未命名任务笔记')}</span>
+          <span class="note-item-time">${escapeHtml(formatTime(note.updatedAt))}</span>
+        </button>`).join('') : '<div class="empty">暂无任务笔记</div>';
+    }
+
+    function openBlank() {
+      currentId = null;
+      noteTitle.value = '';
+      noteContent.value = '';
+      renderList();
+      renderPreview();
+      setDirty(false);
+      setEditMode(true, true);
+    }
+
+    async function request(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `请求失败 (${response.status})`);
+      return data;
+    }
+
+    async function loadNotes(preferredId = null) {
+      setStatus('正在同步任务索引...');
+      const data = await request('/api/mission-notes');
+      notes = Array.isArray(data.notes) ? data.notes : [];
+      renderList();
+      const nextId = preferredId || currentId || notes[0]?.id;
+      if (nextId && notes.some(note => String(note.id) === String(nextId))) await selectNote(nextId, true);
+      else openBlank();
+    }
+
+    async function selectNote(id, force = false) {
+      if (!force && dirty && !confirm('当前笔记尚未保存，确认切换？')) return;
+      setStatus('正在读取任务笔记...');
+      const data = await request(`/api/mission-notes/${encodeURIComponent(id)}`);
+      currentId = data.note?.id || id;
+      noteTitle.value = data.note?.title || data.note?.name || '';
+      noteContent.value = data.note?.content || data.content || '';
+      renderList();
+      renderPreview();
+      setDirty(false);
+      setEditMode(false);
+    }
+
+    async function saveNote() {
+      const title = noteTitle.value.trim();
+      if (!title) {
+        setStatus('标题不能为空', true);
+        noteTitle.focus();
+        return;
+      }
+      setStatus('正在写入数据库...');
+      try {
+        const data = await request(currentId ? `/api/mission-notes/${encodeURIComponent(currentId)}` : '/api/mission-notes', {
+          method: currentId ? 'PUT' : 'POST',
+          body: JSON.stringify({ title, content: noteContent.value })
+        });
+        currentId = data.note?.id || currentId;
+        await loadNotes(currentId);
+      } catch (error) {
+        setStatus(error.message || '保存失败', true);
+      }
+    }
+
+    async function deleteNote() {
+      if (!currentId) return openBlank();
+      if (!confirm(`确认删除任务笔记「${noteTitle.value.trim() || '未命名'}」？`)) return;
+      setStatus('正在删除...');
+      try {
+        await request(`/api/mission-notes/${encodeURIComponent(currentId)}`, { method: 'DELETE' });
+        currentId = null;
+        dirty = false;
+        await loadNotes();
+      } catch (error) {
+        setStatus(error.message || '删除失败', true);
+      }
+    }
+
+    noteList.addEventListener('click', event => {
+      const item = event.target.closest('[data-note-id]');
+      if (item) selectNote(item.dataset.noteId);
+    });
+    document.getElementById('newNoteBtn').addEventListener('click', () => {
+      if (dirty && !confirm('当前笔记尚未保存，确认新建？')) return;
+      openBlank();
+    });
+    editNoteBtn.addEventListener('click', () => setEditMode(true, true));
+    saveNoteBtn.addEventListener('click', saveNote);
+    document.getElementById('deleteNoteBtn').addEventListener('click', deleteNote);
+    noteTitle.addEventListener('input', () => setDirty(true));
+    noteContent.addEventListener('input', () => { setDirty(true); renderPreview(); });
+    document.addEventListener('keydown', event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        if (editMode) saveNote();
+      }
+    });
+
+    loadNotes().catch(error => {
+      noteList.innerHTML = `<div class="empty">${escapeHtml(error.message || '加载失败')}</div>`;
+      setStatus(error.message || '加载失败', true);
+    });
+  </script>
+</body>
+</html>

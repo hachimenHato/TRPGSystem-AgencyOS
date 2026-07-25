@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>AgencyOS 管理后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="admin-app" id="adminApp">
+    <header class="title-strip">
+      <div class="brand-lockup">
+        <span class="agency-mark" aria-hidden="true"></span>
+        <span>
+          <strong>三角机构</strong>
+          <small>TRIANGLE AGENCY / CONTROL TERMINAL</small>
+        </span>
+      </div>
+      <div class="title-status">
+        <span class="status-lamp" id="connectionLamp" aria-hidden="true"></span>
+        <span id="connectionText">正在连接机构网络</span>
+        <button class="classic-button icon-button" id="reloadButton" type="button" title="重新载入" aria-label="重新载入">↻</button>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <nav class="section-nav" aria-label="管理工作区">
+        <div class="nav-identity">
+          <span class="agency-mark agency-mark-small" aria-hidden="true"></span>
+          <strong>三角机构</strong>
+          <small id="gmIdentity">总经理终端</small>
+        </div>
+        <button class="nav-button active" type="button" data-section="overview">
+          <span class="nav-icon">▣</span><span>机构总览</span>
+        </button>
+        <button class="nav-button" type="button" data-section="agents">
+          <span class="nav-icon">▤</span><span>特工档案</span><b class="nav-count" id="agentNavCount">0</b>
+        </button>
+        <button class="nav-button" type="button" data-section="approvals">
+          <span class="nav-icon">✓</span><span>变更审批</span><b class="nav-count alert" id="approvalNavCount" hidden>0</b>
+        </button>
+        <button class="nav-button" type="button" data-section="reports">
+          <span class="nav-icon">▧</span><span>任务报告</span><b class="nav-count" id="reportNavCount">0</b>
+        </button>
+        <button class="nav-button" type="button" data-section="mail">
+          <span class="nav-icon">✉</span><span>机构邮件</span><b class="nav-count" id="mailNavCount">0</b>
+        </button>
+        <button class="nav-button" type="button" data-section="users">
+          <span class="nav-icon">♙</span><span>用户管理</span><b class="nav-count" id="userNavCount">0</b>
+        </button>
+        <div class="nav-footer">
+          <span>ACCESS</span>
+          <strong>GM / LEVEL 7</strong>
+        </div>
+      </nav>
+
+      <main class="workspace" id="workspace">
+        <section class="workspace-section active" id="section-overview" data-workspace="overview">
+          <div class="workspace-heading">
+            <div>
+              <p class="eyebrow">机构控制台</p>
+              <h1>机构总览</h1>
+            </div>
+            <span class="heading-code">SYS://AGENCY/OVERVIEW</span>
+          </div>
+
+          <div class="overview-grid">
+            <section class="system-panel">
+              <header class="panel-title"><span>机构状态</span><small>BRANCH STATUS</small></header>
+              <div class="panel-body form-grid">
+                <label class="field field-wide">
+                  <span>分部名</span>
+                  <input id="branchName" type="text" autocomplete="off">
+                </label>
+                <label class="field">
+                  <span>机构混沌值</span>
+                  <input id="agencyChaos" type="number" min="0" step="1">
+                </label>
+                <label class="field">
+                  <span>机构散逸端</span>
+                  <input id="agencyLooseEnds" type="number" min="0" step="1">
+                </label>
+                <label class="field field-wide">
+                  <span>现实稳定度</span>
+                  <input id="agencyRealityStability" type="text" placeholder="例如：稳定 / 72%">
+                </label>
+                <div class="command-row field-wide">
+                  <button class="classic-button primary" id="saveAgencyButton" type="button">保存机构状态</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="system-panel">
+              <header class="panel-title"><span>机构总经理</span><small>GENERAL MANAGER</small></header>
+              <div class="panel-body form-grid">
+                <label class="field">
+                  <span>姓名</span>
+                  <input id="gmName" type="text" autocomplete="off">
+                </label>
+                <label class="field">
+                  <span>代号</span>
+                  <input id="gmAka" type="text" autocomplete="off">
+                </label>
+                <label class="field field-wide">
+                  <span>头像地址</span>
+                  <input id="gmProfilePic" type="url" autocomplete="off" placeholder="https://… 或站内 /uploads/…">
+                </label>
+                <label class="field field-wide">
+                  <span>档案说明</span>
+                  <textarea id="gmLore" rows="4"></textarea>
+                </label>
+                <div class="command-row field-wide">
+                  <button class="classic-button primary" id="saveGmButton" type="button">保存总经理档案</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="system-panel mission-control-panel">
+              <header class="panel-title"><span>当前任务</span><small>ACTIVE OPERATION</small></header>
+              <div class="panel-body form-grid mission-form">
+                <label class="field field-wide">
+                  <span>任务名称</span>
+                  <input id="missionName" type="text">
+                </label>
+                <label class="field">
+                  <span>任务代号</span>
+                  <input id="missionCode" type="text">
+                </label>
+                <label class="field">
+                  <span>类型</span>
+                  <select id="missionType">
+                    <option value="anomaly_recovery">异常体回收</option>
+                    <option value="cleanup">清扫行动</option>
+                    <option value="market_disruption">市场破坏</option>
+                    <option value="other">其他</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>计划日期</span>
+                  <input id="missionDate" type="date">
+                </label>
+                <label class="field">
+                  <span>混沌</span>
+                  <input id="missionChaos" type="number" min="0" step="1">
+                </label>
+                <label class="field field-wide">
+                  <span>主要目标</span>
+                  <textarea id="missionObjective" rows="4"></textarea>
+                </label>
+                <label class="field">
+                  <span>可选目标完成数</span>
+                  <input id="missionOptionalCompleted" type="number" min="0" step="1">
+                </label>
+                <label class="field">
+                  <span>可选目标总数</span>
+                  <input id="missionOptionalTotal" type="number" min="0" step="1">
+                </label>
+                <label class="field">
+                  <span>奖励嘉奖</span>
+                  <input id="missionOptionalReward" type="number" step="1">
+                </label>
+                <label class="field">
+                  <span>散逸端</span>
+                  <input id="missionLooseEnds" type="number" min="0" step="1">
+                </label>
+                <label class="field">
+                  <span>现实变更失败</span>
+                  <input id="missionRealityFailures" type="number" min="0" step="1">
+                </label>
+                <div class="command-row field-wide">
+                  <button class="classic-button primary" id="saveMissionButton" type="button">保存当前任务</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="system-panel news-panel">
+              <header class="panel-title"><span>机构动态</span><small>INTERNAL BULLETIN</small></header>
+              <div class="panel-body news-body">
+                <div class="inline-entry">
+                  <input id="newsInput" type="text" placeholder="输入新的机构动态">
+                  <button class="classic-button" id="addNewsButton" type="button">添加</button>
+                </div>
+                <div class="record-list compact-list" id="newsList"></div>
+              </div>
+            </section>
+
+            <section class="system-panel private-dice-panel">
+              <header class="panel-title"><span>总经理私骰</span><small>LOCAL / NOT BROADCAST</small></header>
+              <div class="panel-body">
+                <div class="die-button-grid" id="privateDiceButtons">
+                  <button class="classic-button die-button" type="button" data-private-die="4">D4</button>
+                  <button class="classic-button die-button" type="button" data-private-die="6">D6</button>
+                  <button class="classic-button die-button" type="button" data-private-die="8">D8</button>
+                  <button class="classic-button die-button" type="button" data-private-die="10">D10</button>
+                  <button class="classic-button die-button" type="button" data-private-die="12">D12</button>
+                  <button class="classic-button die-button" type="button" data-private-die="20">D20</button>
+                </div>
+                <output class="private-die-readout" id="privateDiceResult">
+                  <span>等待投掷</span><strong>--</strong>
+                </output>
+              </div>
+            </section>
+
+            <section class="system-panel gm-reference-panel">
+              <header class="panel-title"><span>总经理参考工具</span><small>FIELD REFERENCE</small></header>
+              <div class="panel-body gm-reference-actions">
+                <button class="classic-button" id="chaosEffectButton" type="button">混沌效应列表</button>
+                <button class="classic-button" id="secondaryAnomalyButton" type="button">次级异常列表</button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="workspace-section" id="section-agents" data-workspace="agents">
+          <div class="workspace-heading">
+            <div><p class="eyebrow">人员档案</p><h1>特工档案</h1></div>
+            <div class="heading-actions">
+              <button class="classic-button" id="createAgentButton" type="button">新建特工</button>
+              <button class="classic-button primary" id="saveAgentButton" type="button" disabled>保存档案</button>
+              <button class="classic-button danger" id="deleteAgentButton" type="button" disabled>删除</button>
+            </div>
+          </div>
+          <div class="split-workspace agent-workspace">
+            <aside class="index-pane">
+              <label class="search-box"><span>筛选</span><input id="agentSearch" type="search" placeholder="姓名、代号或状态"></label>
+              <div class="record-list" id="agentList"></div>
+            </aside>
+            <div class="editor-pane" id="agentEditor">
+              <div class="empty-state"><span class="agency-mark" aria-hidden="true"></span><strong>尚未选择特工</strong><p>从左侧档案索引中选择一名特工。</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="workspace-section" id="section-approvals" data-workspace="approvals">
+          <div class="workspace-heading">
+            <div><p class="eyebrow">变更审计</p><h1>职业生涯审批</h1></div>
+            <div class="heading-actions">
+              <span class="heading-code" id="approvalSyncState">自动同步已启用</span>
+              <button class="classic-button" id="approvalRefreshButton" type="button">刷新审批</button>
+            </div>
+          </div>
+          <div class="approval-list" id="approvalList"></div>
+        </section>
+
+        <section class="workspace-section" id="section-reports" data-workspace="reports">
+          <div class="workspace-heading">
+            <div><p class="eyebrow">行动归档</p><h1>任务报告</h1></div>
+            <div class="heading-actions">
+              <button class="classic-button" id="newReportButton" type="button">新建报告</button>
+              <button class="classic-button primary" id="saveReportButton" type="button">保存报告</button>
+              <button class="classic-button danger" id="deleteReportButton" type="button" disabled>删除</button>
+            </div>
+          </div>
+          <div class="split-workspace report-workspace">
+            <aside class="index-pane">
+              <label class="search-box"><span>筛选</span><input id="reportSearch" type="search" placeholder="代号、日期或状态"></label>
+              <div class="record-list" id="reportList"></div>
+            </aside>
+            <div class="editor-pane report-editor">
+              <div class="editor-section">
+                <h2>任务识别</h2>
+                <div class="form-grid">
+                  <label class="field"><span>日期</span><input id="reportDate" type="date"></label>
+                  <label class="field"><span>任务代号</span><input id="reportCodename" type="text"></label>
+                  <label class="field">
+                    <span>异常状态</span>
+                    <select id="reportAnomalyStatus">
+                      <option value="">未填写</option>
+                      <option value="已中和" data-report-status="neutralized">已中和</option>
+                      <option value="已捕获" data-report-status="captured">已捕获</option>
+                      <option value="已逃脱" data-report-status="escaped">已逃脱</option>
+                      <option value="其他">其他</option>
+                    </select>
+                  </label>
+                  <label class="field"><span>其他状态说明</span><input id="reportStatusOther" type="text"></label>
+                  <label class="field"><span>混沌池</span><input id="reportChaosPool" type="text"></label>
+                  <label class="field"><span>最终评级</span><input id="reportFinalRating" type="text"></label>
+                </div>
+              </div>
+              <div class="editor-section">
+                <h2>异常分析与行动参数</h2>
+                <div class="form-grid">
+                  <label class="field field-wide"><span>习性 / 行为</span><textarea id="reportBehavior" rows="4"></textarea></label>
+                  <label class="field"><span>焦点</span><input id="reportFocus" type="text"></label>
+                  <label class="field"><span>领域</span><input id="reportDomain" type="text"></label>
+                  <label class="field field-wide"><span>参与者</span><textarea id="reportParticipants" rows="3"></textarea></label>
+                  <label class="field"><span>察看期</span><input id="reportProbation" type="text"></label>
+                  <label class="field"><span>MVP</span><input id="reportMvp" type="text"></label>
+                </div>
+              </div>
+              <div class="editor-section">
+                <div class="section-row"><h2>散逸端</h2><button class="classic-button small" id="addLooseEndButton" type="button">添加一行</button></div>
+                <div class="table-editor" id="looseEndRows"></div>
+              </div>
+              <div class="editor-section">
+                <div class="section-row"><h2>可选目标</h2><button class="classic-button small" id="addObjectiveButton" type="button">添加一行</button></div>
+                <div class="table-editor" id="objectiveRows"></div>
+              </div>
+              <div class="editor-section">
+                <h2>报告奖励</h2>
+                <div class="form-grid">
+                  <label class="check-field field-wide"><input id="reportDetailed" type="checkbox"><span>详尽填写任务报告</span></label>
+                  <label class="field"><span>奖励点数</span><input id="reportRewardPoints" type="number" min="0" step="1"></label>
+                  <label class="field field-wide"><span>奖励说明</span><textarea id="reportRewardNotes" rows="3"></textarea></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="workspace-section" id="section-mail" data-workspace="mail">
+          <div class="workspace-heading">
+            <div><p class="eyebrow">机构通讯</p><h1>机构邮件</h1></div>
+            <div class="heading-actions">
+              <button class="classic-button" id="newMailButton" type="button">创建邮件</button>
+              <button class="classic-button primary" id="saveMailButton" type="button">保存邮件</button>
+              <button class="classic-button danger" id="deleteMailButton" type="button" disabled>删除</button>
+            </div>
+          </div>
+          <div class="split-workspace mail-workspace">
+            <aside class="index-pane paged-pane">
+              <label class="search-box"><span>筛选</span><input id="mailSearch" type="search" placeholder="标题或正文"></label>
+              <div class="record-list" id="mailList"></div>
+              <div class="pager">
+                <button class="classic-button icon-button" id="mailPreviousButton" type="button" aria-label="上一页">‹</button>
+                <span id="mailPageLabel">1 / 1</span>
+                <button class="classic-button icon-button" id="mailNextButton" type="button" aria-label="下一页">›</button>
+              </div>
+            </aside>
+            <div class="editor-pane mail-editor">
+              <div class="editor-section">
+                <h2 id="mailEditorTitle">创建邮件</h2>
+                <div class="form-grid">
+                  <label class="field field-wide"><span>标题</span><input id="mailTitle" type="text"></label>
+                  <label class="field field-wide"><span>正文</span><textarea id="mailContent" rows="18"></textarea></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="workspace-section" id="section-users" data-workspace="users">
+          <div class="workspace-heading">
+            <div><p class="eyebrow">访问控制</p><h1>用户管理</h1></div>
+            <div class="heading-actions">
+              <button class="classic-button primary" id="saveUserButton" type="button">保存用户</button>
+              <button class="classic-button" id="cancelUserEditButton" type="button" hidden>取消编辑</button>
+              <button class="classic-button danger" id="deleteUserButton" type="button" disabled>删除</button>
+            </div>
+          </div>
+          <div class="split-workspace user-workspace">
+            <aside class="index-pane">
+              <label class="search-box"><span>筛选</span><input id="userSearch" type="search" placeholder="用户名或显示名"></label>
+              <div class="record-list" id="userList"></div>
+            </aside>
+            <div class="editor-pane user-editor">
+              <div class="editor-section">
+                <h2 id="userEditorTitle">创建账号</h2>
+                <p class="section-help">未选择用户时，“保存用户”会创建账号；编辑时密码留空表示不修改。</p>
+                <div class="form-grid">
+                  <label class="field"><span>用户名</span><input id="userUsername" type="text" autocomplete="off"></label>
+                  <label class="field"><span>显示名</span><input id="userDisplayName" type="text" autocomplete="off"></label>
+                  <label class="field"><span>用户类型</span>
+                    <select id="userRole"><option value="player">特工</option><option value="gm">总经理</option></select>
+                  </label>
+                  <label class="field"><span>登录密码</span><input id="userPassword" type="password" autocomplete="new-password"></label>
+                  <label class="field field-wide" id="userAgentField"><span>绑定特工</span><select id="userAgent"></select></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="status-strip">
+      <span id="statusMessage">等待机构网络响应</span>
+      <span class="status-strip-right"><b id="recordSummary">0 条记录</b><time id="systemClock"></time></span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="classic-dialog" id="confirmDialog">
+    <form method="dialog">
+      <header><strong id="confirmTitle">确认操作</strong><button class="dialog-close" value="cancel" aria-label="关闭">×</button></header>
+      <div class="dialog-body">
+        <span class="dialog-symbol">!</span>
+        <p id="confirmMessage"></p>
+      </div>
+      <footer>
+        <button class="classic-button" value="cancel">取消</button>
+        <button class="classic-button danger" id="confirmAcceptButton" value="confirm">确认</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="classic-dialog wide-dialog" id="questionDialog">
+    <form id="questionForm">
+      <header><strong>发起异常问答</strong><button class="dialog-close" id="questionCloseButton" type="button" aria-label="关闭">×</button></header>
+      <div class="question-dialog-body">
+        <p class="section-help" id="questionTarget"></p>
+        <label class="field"><span>确认问题</span><textarea id="questionText" rows="4" required></textarea></label>
+        <div class="form-grid">
+          <label class="field"><span>答案 A</span><textarea id="questionAnswerA" rows="3" required></textarea></label>
+          <label class="field"><span>对应高墙标记 A</span><input id="questionTagA" type="text" list="manualTagOptions" required></label>
+          <label class="field"><span>答案 B</span><textarea id="questionAnswerB" rows="3" required></textarea></label>
+          <label class="field"><span>对应高墙标记 B</span><input id="questionTagB" type="text" list="manualTagOptions" required></label>
+        </div>
+        <p class="question-warning" id="questionWarning" hidden></p>
+      </div>
+      <footer>
+        <button class="classic-button" id="questionCancelButton" type="button">取消</button>
+        <button class="classic-button primary" id="questionSendButton" type="submit">确认并发送</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="classic-dialog reference-dialog" id="chaosEffectDialog">
+    <form method="dialog">
+      <header><strong>混沌效应参考</strong><button class="dialog-close" value="close" aria-label="关闭">×</button></header>
+      <div class="reference-dialog-body">
+        <p class="section-help">代价、效果说明与现场示例均列于下方；具体裁定仍由总经理结合当前异常、焦点与领域决定。</p>
+        <div class="reference-table" id="chaosEffectTable"></div>
+      </div>
+      <footer><button class="classic-button primary" value="close">完成</button></footer>
+    </form>
+  </dialog>
+
+  <dialog class="classic-dialog reference-dialog" id="secondaryAnomalyDialog">
+    <form method="dialog">
+      <header><strong>次级异常参考</strong><button class="dialog-close" value="close" aria-label="关闭">×</button></header>
+      <div class="reference-dialog-body">
+        <p class="section-help">威胁、稳定性、外观示例与关键能力均列于下方，便于现场快速建立次级异常。</p>
+        <div class="reference-table" id="secondaryAnomalyTable"></div>
+      </div>
+      <footer><button class="classic-button primary" value="close">完成</button></footer>
+    </form>
+  </dialog>
+
+  <datalist id="manualTagOptions"></datalist>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="申领物库">
+  <rect x="4" y="11" width="40" height="31" fill="#c9c9c9" stroke="#171717" stroke-width="2"/>
+  <path d="M5 12h38v6H5z" fill="#790d2d"/>
+  <path d="M16 11V7h16v4" fill="none" stroke="#171717" stroke-width="3"/>
+  <rect x="8" y="21" width="32" height="17" fill="#efefef" stroke="#777" stroke-width="1.5"/>
+  <path d="M24 23l8 13H16z" fill="#bf1238"/>
+  <rect x="20" y="17" width="8" height="6" fill="#d8d8d8" stroke="#171717"/>
+  <path d="M7 40h34" stroke="#fff" stroke-width="1"/>
+</svg>

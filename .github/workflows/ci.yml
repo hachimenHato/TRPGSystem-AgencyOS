@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            triangle_soft/package-lock.json
+      - run: npm ci
+      - run: npm --prefix triangle_soft ci
+      - run: npx --yes pnpm@11.7.0 --dir action-board install --frozen-lockfile
+      - run: npm run verify

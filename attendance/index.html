@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>打卡签到</title>
+  <link rel="stylesheet" href="/attendance/styles.css">
+</head>
+<body>
+  <div class="attendance-app" id="attendanceApp">
+    <header class="attendance-header">
+      <div class="attendance-brand">
+        <span class="agency-triangle" aria-hidden="true"></span>
+        <span class="attendance-brand-copy">
+          <strong>三角机构</strong>
+          <small>DAILY ATTENDANCE CONTROL</small>
+        </span>
+      </div>
+      <div class="attendance-header-status">
+        <span id="liveDate">----</span>
+        <strong id="liveClock">--:--:--</strong>
+        <span class="attendance-user" id="attendanceUser">身份确认中</span>
+      </div>
+    </header>
+
+    <main class="attendance-main" id="attendanceMain">
+      <section class="clock-console" aria-labelledby="clockConsoleTitle">
+        <div class="section-titlebar">
+          <span id="clockConsoleTitle">今日打卡终端</span>
+          <span class="terminal-state" id="terminalState">SYNCING</span>
+        </div>
+        <div class="clock-console-body">
+          <div class="clock-status-copy">
+            <span class="status-kicker" id="statusKicker">正在读取打卡基线</span>
+            <h1 id="statusHeadline">考勤状态同步中</h1>
+            <p id="statusDescription">请稍候，系统正在连接机构考勤服务器。</p>
+            <div class="clock-metadata" id="clockMetadata"></div>
+          </div>
+          <div class="clock-actions" aria-label="打卡操作">
+            <button type="button" class="clock-button check-in" id="checkInButton" disabled>
+              <i data-lucide="log-in" aria-hidden="true"></i>
+              <span><strong>上班打卡</strong><small id="checkInCaption">等待状态</small></span>
+            </button>
+            <button type="button" class="clock-button check-out" id="checkOutButton" disabled>
+              <i data-lucide="log-out" aria-hidden="true"></i>
+              <span><strong>下班打卡</strong><small id="checkOutCaption">等待状态</small></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="gm-command-strip" id="gmCommandStrip" hidden>
+        <div class="gm-command-copy">
+          <strong>总经理考勤控制</strong>
+          <span id="gmCommandSummary">读取在线特工状态中</span>
+        </div>
+        <div class="gm-command-actions">
+          <button type="button" class="classic-button primary" id="remindButton">
+            <i data-lucide="bell-ring" aria-hidden="true"></i><span>提醒未打卡</span>
+          </button>
+          <button type="button" class="classic-button" id="settingsButton">
+            <i data-lucide="settings" aria-hidden="true"></i><span>提醒设置</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="attendance-overview-grid">
+        <section class="agency-panel today-panel" aria-labelledby="todayTitle">
+          <div class="section-titlebar">
+            <span id="todayTitle">今日出勤</span>
+            <span id="todayCounter">0 / 0</span>
+          </div>
+          <div class="panel-body today-body" id="todayBody">
+            <div class="loading-state">正在读取今日考勤...</div>
+          </div>
+        </section>
+
+        <section class="agency-panel statistics-panel" aria-labelledby="statisticsTitle">
+          <div class="section-titlebar">
+            <span id="statisticsTitle">本月统计</span>
+            <span id="statisticsMonth">----</span>
+          </div>
+          <div class="panel-body statistics-body">
+            <div class="stat-grid" id="statGrid"></div>
+            <div class="work-chart-wrap">
+              <div class="subsection-heading">
+                <span>工时趋势</span>
+                <small>最近 8 个工作日</small>
+              </div>
+              <div class="work-chart" id="workChart"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="attendance-record-grid">
+        <section class="agency-panel calendar-panel" aria-labelledby="calendarTitle">
+          <div class="section-titlebar calendar-titlebar">
+            <span id="calendarTitle">考勤月历</span>
+            <span class="calendar-nav">
+              <button type="button" class="icon-button" id="previousMonthButton" title="上个月" aria-label="上个月"><i data-lucide="chevron-left"></i></button>
+              <strong id="calendarMonthLabel">----</strong>
+              <button type="button" class="icon-button" id="nextMonthButton" title="下个月" aria-label="下个月"><i data-lucide="chevron-right"></i></button>
+            </span>
+          </div>
+          <div class="panel-body calendar-body">
+            <div class="calendar-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+            <div class="calendar-legend">
+              <span><i class="legend-swatch normal"></i>正常</span>
+              <span><i class="legend-swatch late"></i>迟到</span>
+              <span><i class="legend-swatch absent"></i>旷工</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="agency-panel history-panel" aria-labelledby="historyTitle">
+          <div class="section-titlebar">
+            <span id="historyTitle">历史打卡记录</span>
+            <span id="historyCount">0 条</span>
+          </div>
+          <div class="panel-body history-body">
+            <div class="history-table-wrap">
+              <table class="history-table">
+                <thead id="historyHead"></thead>
+                <tbody id="historyBody"></tbody>
+              </table>
+            </div>
+            <div class="history-pagination">
+              <button type="button" class="classic-button compact" id="previousPageButton"><i data-lucide="chevron-left"></i><span>上一页</span></button>
+              <span id="historyPageLabel">第 1 / 1 页</span>
+              <button type="button" class="classic-button compact" id="nextPageButton"><span>下一页</span><i data-lucide="chevron-right"></i></button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="agency-dialog prompt-dialog" id="promptDialog">
+    <div class="dialog-titlebar">
+      <span><i data-lucide="bell-ring"></i>机构考勤提醒</span>
+      <button type="button" class="dialog-close" data-dialog-close="promptDialog" aria-label="关闭">×</button>
+    </div>
+    <div class="dialog-body prompt-dialog-body">
+      <div class="prompt-emblem" aria-hidden="true"><span class="agency-triangle"></span></div>
+      <div>
+        <strong id="promptTitle">尚未完成打卡</strong>
+        <p id="promptMessage">请立即完成上班打卡。</p>
+        <small id="promptMeta">机构考勤服务器</small>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="classic-button" data-dialog-close="promptDialog">稍后处理</button>
+      <button type="button" class="classic-button primary" id="promptCheckInButton"><i data-lucide="log-in"></i><span>立即打卡</span></button>
+    </div>
+  </dialog>
+
+  <dialog class="agency-dialog settings-dialog" id="settingsDialog">
+    <form method="dialog" id="settingsForm">
+      <div class="dialog-titlebar">
+        <span><i data-lucide="settings"></i>自动提醒设置</span>
+        <button type="button" class="dialog-close" data-dialog-close="settingsDialog" aria-label="关闭">×</button>
+      </div>
+      <div class="dialog-body settings-body">
+        <label class="check-control">
+          <input type="checkbox" id="remindersEnabledInput">
+          <span>启用未打卡自动提醒</span>
+        </label>
+        <label class="form-row">
+          <span>首次提醒延迟</span>
+          <span class="number-control"><input type="number" id="initialDelayInput" min="5" max="600" required><b>秒</b></span>
+        </label>
+        <label class="form-row">
+          <span>重复提醒间隔</span>
+          <span class="number-control"><input type="number" id="repeatIntervalInput" min="0.5" max="60" step="0.5" required><b>分钟</b></span>
+        </label>
+        <p class="form-note">计时从特工登录桌面并建立在线连接后开始；完成上班打卡会立即停止提醒。</p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="classic-button" data-dialog-close="settingsDialog">取消</button>
+        <button type="submit" class="classic-button primary"><i data-lucide="save"></i><span>保存设置</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="agency-dialog confirm-dialog" id="confirmDialog">
+    <div class="dialog-titlebar"><span><i data-lucide="triangle-alert"></i>确认操作</span></div>
+    <div class="dialog-body"><p id="confirmMessage">确认继续？</p></div>
+    <div class="dialog-actions">
+      <button type="button" class="classic-button" id="confirmCancelButton">取消</button>
+      <button type="button" class="classic-button danger" id="confirmAcceptButton">确认</button>
+    </div>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script src="/assets/vendor/lucide.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/attendance/app.js"></script>
+</body>
+</html>

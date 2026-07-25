@@ -1,0 +1,44 @@
+{
+  "name": "agencyos-action-board",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "三角机构 TRPG 多人实时协作都市调查白板",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "pnpm typecheck && vite build && pnpm build:server",
+    "build:server": "esbuild src/server/integrated.ts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=server-dist/integrated.mjs",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@tldraw/store": "5.2.5",
+    "@tldraw/sync": "5.2.5",
+    "@tldraw/sync-core": "5.2.5",
+    "@tldraw/tlschema": "5.2.5",
+    "@tldraw/validate": "5.2.5",
+    "lucide-react": "0.468.0",
+    "mysql2": "^3.23.0",
+    "parse5": "^8.0.1",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "tldraw": "5.2.5",
+    "ws": "^8.21.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@types/ws": "^8.18.1",
+    "@vitejs/plugin-react": "^6.0.1",
+    "esbuild": "^0.28.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.1.5",
+    "vitest": "^4.0.16"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "packageManager": "pnpm@11.7.0"
+}

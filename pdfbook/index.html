@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="带可配置受限页面、目录和缩略图导航的 3D PDF 翻页阅读器"
+    />
+    <title>Triangle Agency · 档案阅读器</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+
+    <link
+      rel="stylesheet"
+      href="./vendor/dearflip/dflip/css/dflip.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="./vendor/dearflip/dflip/css/themify-icons.min.css"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand-block">
+          <button
+            class="icon-button outline-toggle"
+            id="outline-toggle"
+            type="button"
+            aria-controls="outline-panel"
+            aria-expanded="true"
+            title="显示或隐藏 PDF 书签"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
+            <span class="button-label">书签</span>
+          </button>
+
+          <button
+            class="icon-button toc-jump"
+            id="toc-jump"
+            type="button"
+            aria-label="跳转到目录页"
+            aria-controls="toc-menu"
+            aria-expanded="false"
+            title="跳转到目录页"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.5 5.5c2.6-.9 5.2-.5 8.5 1.5v13c-3.3-2-5.9-2.4-8.5-1.5v-13Z" />
+              <path d="M20.5 5.5c-2.6-.9-5.2-.5-8.5 1.5v13c3.3-2 5.9-2.4 8.5-1.5v-13Z" />
+              <path d="M12 7v13" />
+            </svg>
+            <span class="button-label">目录页</span>
+            <span class="rail-badge" id="toc-page-count" hidden></span>
+          </button>
+
+          <div class="toc-menu" id="toc-menu" role="menu" aria-label="选择目录页" hidden>
+            <div class="toc-menu-header">
+              <div>
+                <span class="eyebrow">TABLES OF CONTENTS</span>
+                <strong>选择目录</strong>
+              </div>
+              <span class="toc-menu-summary" id="toc-menu-summary"></span>
+            </div>
+            <div class="toc-menu-list" id="toc-menu-list"></div>
+          </div>
+
+          <div class="brand-copy">
+            <div class="eyebrow">SECURE DOCUMENT READER</div>
+            <h1 id="book-title">三角机构·职能手册</h1>
+          </div>
+        </div>
+
+        <div class="page-navigation" aria-label="页码导航">
+          <button
+            class="icon-button compact"
+            id="previous-page"
+            type="button"
+            aria-label="上一页"
+            title="上一页"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+
+          <label class="page-picker" for="page-select">
+            <span>页码导航</span>
+            <select id="page-select" disabled>
+              <option>正在读取 PDF…</option>
+            </select>
+          </label>
+
+          <button
+            class="icon-button compact"
+            id="next-page"
+            type="button"
+            aria-label="下一页"
+            title="下一页"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="access-summary" id="access-summary" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="access-summary-text">正在载入访问策略</span>
+        </div>
+      </header>
+
+      <section class="workspace" id="workspace">
+        <aside class="outline-panel" id="outline-panel" aria-label="PDF 目录">
+          <div class="outline-header">
+            <div>
+              <span class="eyebrow">DOCUMENT INDEX</span>
+              <h2>目录</h2>
+            </div>
+            <button
+              class="icon-button compact outline-close"
+              id="outline-close"
+              type="button"
+              aria-label="隐藏目录"
+              title="隐藏目录"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+
+          <nav class="outline-content" id="outline-content">
+            <div class="outline-loading">
+              <span class="mini-spinner"></span>
+              <span>正在提取 PDF 书签…</span>
+            </div>
+          </nav>
+
+          <div class="outline-footer">
+            <span class="key-mark" aria-hidden="true"></span>
+            <span>受限条目仍可跳转，但页面内容会被安全遮蔽。</span>
+          </div>
+        </aside>
+
+        <div class="reader-column">
+          <section class="reader-stage" aria-label="PDF 翻页阅读器">
+            <div class="reader-frame">
+              <div id="book-mount"></div>
+
+              <div class="loading-overlay" id="loading-overlay">
+                <div class="loader-emblem" aria-hidden="true">
+                  <span></span>
+                </div>
+                <p class="loading-kicker">TRIANGLE AGENCY ARCHIVE</p>
+                <h2 id="loading-title">正在建立安全阅读会话</h2>
+                <p id="loading-detail">载入 PDF 与页面访问策略…</p>
+              </div>
+
+              <div class="error-panel" id="error-panel" hidden>
+                <div class="error-symbol">!</div>
+                <div>
+                  <p class="loading-kicker">READER INITIALIZATION FAILED</p>
+                  <h2>阅读器无法启动</h2>
+                  <p id="error-message"></p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="thumbnail-dock" aria-label="PDF 全部页面缩略图">
+            <div class="thumbnail-heading">
+              <div>
+                <span class="eyebrow">ALL DOCUMENT PAGES</span>
+                <h2>页面缩略图</h2>
+              </div>
+              <div class="current-page-chip" id="current-page-chip">第 — 页</div>
+            </div>
+            <div
+              class="thumbnail-strip"
+              id="thumbnail-strip"
+              role="list"
+              aria-busy="true"
+            >
+              <div class="thumbnail-placeholder">
+                <span class="mini-spinner"></span>
+                <span>PDF 就绪后会按需载入全部页面缩略图</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <span>3D 翻页由 DearFlip Lite 提供</span>
+        <span aria-hidden="true">•</span>
+        <span>展示页码由 reader-config.json 配置</span>
+        <span aria-hidden="true">•</span>
+        <span>点击 PDF 中的链接可直接跳转或在新标签页打开</span>
+      </footer>
+    </main>
+
+    <script>
+      window.dFlipLocation = "./vendor/dearflip/dflip/";
+    </script>
+    <script src="./vendor/dearflip/dflip/js/libs/pdf.min.js"></script>
+    <script src="./vendor/dearflip/dflip/js/libs/jquery.min.js"></script>
+    <script src="./vendor/dearflip/dflip/js/dflip.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

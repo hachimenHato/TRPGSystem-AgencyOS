@@ -1,0 +1,89 @@
+# Dependencies and package-manager caches
+node_modules/
+**/node_modules/
+.pnpm-store/
+
+# Local secrets and machine-specific environment files
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.local
+.npmrc
+credentials*.json
+service-account*.json
+id_rsa*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Rebuildable frontend/server bundles
+triangle_soft/dist/
+action-board/dist/
+action-board/server-dist/
+*.tsbuildinfo
+
+# Licensed/proprietary content is provisioned separately per deployment.
+# Keep the reader integration and access configuration in Git, but not the
+# source manual, extracted pages, or the separately licensed DearFlip bundle.
+*.pdf
+pdfbook/page-images/
+pdfbook/vendor/dearflip/
+
+# Live campaign data and rulebook-derived migration seeds stay local.
+data/*.json
+!data/*.example.json
+data/requisition-images/
+
+# Legacy portraits/artwork copied from upstream projects without an explicit
+# redistribution license. Replace these locally or with original artwork.
+assets/agent-*.png
+assets/agent-*.PNG
+assets/gm-profile.*
+assets/siphon.*
+assets/flag.*
+assets/socks.*
+
+# Runtime uploads, logs, and temporary output
+storage/music/*
+!storage/music/.gitkeep
+uploads/
+logs/
+artifacts/
+tmp/
+coverage/
+playwright-report/
+test-results/
+*.log
+*.pid
+*.trace.zip
+*.dump
+*.sql.gz
+*.sql.zip
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.backup
+
+# Local tooling and editor metadata
+.agents/
+.codex/
+.chrome-*/
+.tldraw-assets/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.suo
+*.sw?
+
+# Maintainer-only notes and internal release records
+启动.md
+docs/TLDRAW_HOBBY_LICENSE_APPLICATION.md
+docs/OPEN_SOURCE_RELEASE.md
+docs/PROJECT_AUDIT.md
+docs/CLEAN_REIMPLEMENTATION_SPEC.md
+docs/CHANGELOG.md

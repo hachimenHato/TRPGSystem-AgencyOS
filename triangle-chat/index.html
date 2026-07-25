@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>三角特讯</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="chat-app" id="chatApp" aria-busy="true">
+    <header class="agency-strip">
+      <div class="agency-brand">
+        <span class="agency-mark" aria-hidden="true"></span>
+        <span class="agency-brand-copy"><strong>三角机构</strong><small>AGENCY INTERNAL MESSENGER / 98</small></span>
+      </div>
+      <div class="agency-strip-status">
+        <span class="connection-lamp" id="connectionLamp" aria-hidden="true"></span>
+        <span id="connectionLabel">正在连接机构通讯网</span>
+      </div>
+      <div class="agency-strip-actions">
+        <button type="button" class="icon-button" id="soundToggleBtn" title="消息提示音" aria-label="消息提示音"><i data-lucide="volume-2"></i></button>
+        <button type="button" class="icon-button" id="rosterToggleBtn" title="在线人员" aria-label="在线人员"><i data-lucide="users"></i></button>
+      </div>
+    </header>
+
+    <div class="chat-workspace">
+      <aside class="channel-pane" id="channelPane">
+        <div class="pane-titlebar">
+          <span>通信线路</span>
+          <button type="button" class="mini-button" id="newChannelBtn" title="新建频道" aria-label="新建频道" hidden><i data-lucide="plus"></i></button>
+        </div>
+        <label class="channel-filter">
+          <span class="visually-hidden">筛选频道</span>
+          <input type="search" id="channelFilterInput" placeholder="筛选线路..." autocomplete="off">
+        </label>
+        <nav class="channel-list" id="channelList" aria-label="聊天频道"></nav>
+        <div class="current-identity" id="currentIdentity">
+          <span class="identity-avatar" id="identityAvatar"></span>
+          <span class="identity-copy"><strong id="identityName">认证中</strong><small id="identityMeta">SESSION CHECK</small></span>
+          <span class="identity-state" title="当前在线"></span>
+        </div>
+      </aside>
+
+      <main class="conversation-pane">
+        <header class="conversation-header">
+          <div class="conversation-heading">
+            <strong id="channelName">尚未选择通信线路</strong>
+            <span id="channelTopic">正在读取机构通讯配置</span>
+          </div>
+          <div class="conversation-actions">
+            <button type="button" class="icon-button" id="searchToggleBtn" title="搜索消息" aria-label="搜索消息"><i data-lucide="search"></i></button>
+            <button type="button" class="icon-button" id="channelSettingsBtn" title="频道设置" aria-label="频道设置" hidden><i data-lucide="settings-2"></i></button>
+            <button type="button" class="text-command logs-command" id="logsToggleBtn"><i data-lucide="scroll-text"></i><span>通讯日志</span></button>
+          </div>
+        </header>
+
+        <section class="search-panel" id="searchPanel" hidden>
+          <div class="search-row">
+            <input type="search" id="messageSearchInput" placeholder="输入两个以上字符搜索当前线路" autocomplete="off">
+            <button type="button" class="classic-button" id="messageSearchBtn"><i data-lucide="search"></i><span>查找</span></button>
+            <button type="button" class="icon-button" id="searchCloseBtn" title="关闭搜索" aria-label="关闭搜索"><i data-lucide="x"></i></button>
+          </div>
+          <div class="search-results" id="searchResults"></div>
+        </section>
+
+        <section class="chat-mode" id="chatMode">
+          <div class="message-well" id="messageWell">
+            <button type="button" class="load-more-button" id="loadOlderBtn" hidden>读取更早通讯</button>
+            <div class="message-list" id="messageList" aria-live="polite"></div>
+            <div class="new-message-jump" id="newMessageJump" hidden>
+              <button type="button">有新消息，返回底部</button>
+            </div>
+          </div>
+
+          <div class="typing-line" id="typingLine" aria-live="polite"></div>
+          <div class="reply-strip" id="replyStrip" hidden>
+            <span class="reply-strip-copy"><strong id="replyTargetName"></strong><span id="replyTargetPreview"></span></span>
+            <button type="button" class="icon-button" id="replyCancelBtn" title="取消回复" aria-label="取消回复"><i data-lucide="x"></i></button>
+          </div>
+
+          <section class="composer" id="composer">
+            <div class="editor-toolbar" role="toolbar" aria-label="消息格式工具">
+              <button type="button" class="editor-tool editor-tool-bold" data-format="bold" title="粗体 (Ctrl+B)" aria-label="粗体">B</button>
+              <button type="button" class="editor-tool editor-tool-italic" data-format="italic" title="斜体 (Ctrl+I)" aria-label="斜体">I</button>
+              <button type="button" class="editor-tool" data-format="code" title="行内代码" aria-label="行内代码"><i data-lucide="code-2"></i></button>
+              <button type="button" class="editor-tool" data-format="quote" title="引用" aria-label="引用"><i data-lucide="text-quote"></i></button>
+              <button type="button" class="editor-tool" data-format="list" title="项目列表" aria-label="项目列表"><i data-lucide="list"></i></button>
+              <span class="toolbar-separator" aria-hidden="true"></span>
+              <button type="button" class="editor-tool" id="emojiPickerBtn" title="发表情" aria-label="发表情"><i data-lucide="smile"></i></button>
+              <button type="button" class="editor-tool" id="imagePickerBtn" title="发送本地图片" aria-label="发送本地图片"><i data-lucide="image-plus"></i></button>
+              <button type="button" class="editor-tool" id="emojiManagerBtn" title="管理自定义表情" aria-label="管理自定义表情"><i data-lucide="library"></i></button>
+              <span class="toolbar-spacer"></span>
+              <div class="editor-tabs" role="tablist" aria-label="编辑模式">
+                <button type="button" class="editor-tab active" id="writeTabBtn" role="tab" aria-selected="true">编辑</button>
+                <button type="button" class="editor-tab" id="previewTabBtn" role="tab" aria-selected="false">预览</button>
+              </div>
+            </div>
+            <div class="editor-surface">
+              <textarea id="messageInput" maxlength="8000" placeholder="输入机构内部消息。Enter 发送，Shift+Enter 换行。" spellcheck="true"></textarea>
+              <div class="markdown-preview message-markdown" id="markdownPreview" hidden></div>
+              <div class="mention-menu" id="mentionMenu" hidden></div>
+              <div class="emoji-picker" id="emojiPicker" hidden></div>
+            </div>
+            <div class="attachment-draft" id="attachmentDraft" hidden>
+              <img id="attachmentDraftImage" alt="待发送图片预览">
+              <span class="attachment-draft-copy"><strong id="attachmentDraftName"></strong><small id="attachmentDraftMeta"></small></span>
+              <button type="button" class="icon-button" id="attachmentRemoveBtn" title="移除图片" aria-label="移除图片"><i data-lucide="x"></i></button>
+            </div>
+            <div class="composer-statusbar">
+              <span id="composerHint">支持 Markdown 与 @用户名</span>
+              <span class="character-count" id="characterCount">0 / 8000</span>
+              <button type="button" class="send-button" id="sendMessageBtn"><i data-lucide="send"></i><span>发送</span></button>
+            </div>
+            <input type="file" id="imageFileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden>
+          </section>
+        </section>
+
+        <section class="logs-mode" id="logsMode" hidden>
+          <div class="logs-toolbar">
+            <div>
+              <strong>机构通讯日志</strong>
+              <span>消息、撤回、频道、表情及震动操作</span>
+            </div>
+            <select id="logActionFilter" aria-label="筛选日志类型">
+              <option value="">全部事件</option>
+              <option value="message.sent">消息发送</option>
+              <option value="message.recalled">消息撤回</option>
+              <option value="channel.created">频道创建</option>
+              <option value="channel.updated">频道修改</option>
+              <option value="channel.archived">频道归档</option>
+              <option value="emoji.created">表情新增</option>
+              <option value="emoji.updated">表情修改</option>
+              <option value="emoji.deleted">表情删除</option>
+              <option value="user.nudged">闪屏震动</option>
+            </select>
+            <input type="search" id="logSearchInput" placeholder="人员或频道" autocomplete="off">
+            <button type="button" class="classic-button" id="logSearchBtn"><i data-lucide="filter"></i><span>筛选</span></button>
+          </div>
+          <div class="log-list" id="logList"></div>
+          <div class="pagination-bar">
+            <button type="button" class="classic-button" id="logPrevBtn"><i data-lucide="chevron-left"></i><span>上一页</span></button>
+            <span id="logPageLabel">第 1 / 1 页</span>
+            <button type="button" class="classic-button" id="logNextBtn"><span>下一页</span><i data-lucide="chevron-right"></i></button>
+          </div>
+        </section>
+      </main>
+
+      <aside class="roster-pane" id="rosterPane">
+        <div class="pane-titlebar"><span>在线人员</span><span class="roster-count" id="onlineCount">0</span></div>
+        <div class="roster-help">双击姓名可 @，闪电按钮发送闪屏震动。</div>
+        <div class="roster-list" id="rosterList"></div>
+      </aside>
+    </div>
+
+    <div class="statusbar">
+      <span id="statusText">正在进行身份握手...</span>
+      <span id="statusChannel">线路：未连接</span>
+      <span id="statusClock">--:--:--</span>
+    </div>
+  </div>
+
+  <div class="modal-layer" id="emojiManagerModal" hidden>
+    <section class="system-dialog emoji-manager-dialog" role="dialog" aria-modal="true" aria-labelledby="emojiManagerTitle">
+      <header class="dialog-titlebar"><strong id="emojiManagerTitle">自定义表情管理</strong><button type="button" class="dialog-close" data-close-modal="emojiManagerModal" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button></header>
+      <div class="dialog-body">
+        <form class="emoji-upload-form" id="emojiUploadForm">
+          <label><span>短名称</span><input type="text" id="emojiShortcodeInput" maxlength="32" placeholder="例如：已阅" required></label>
+          <label class="file-command"><span>图片文件</span><input type="file" id="emojiFileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" required></label>
+          <button type="submit" class="classic-button primary"><i data-lucide="plus"></i><span>新增表情</span></button>
+        </form>
+        <div class="dialog-section-title">机构表情库</div>
+        <div class="emoji-manager-grid" id="emojiManagerGrid"></div>
+      </div>
+      <footer class="dialog-actions"><button type="button" class="classic-button" data-close-modal="emojiManagerModal"><i data-lucide="check"></i><span>完成</span></button></footer>
+    </section>
+  </div>
+
+  <div class="modal-layer" id="channelModal" hidden>
+    <section class="system-dialog channel-dialog" role="dialog" aria-modal="true" aria-labelledby="channelDialogTitle">
+      <header class="dialog-titlebar"><strong id="channelDialogTitle">新建通信线路</strong><button type="button" class="dialog-close" data-close-modal="channelModal" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button></header>
+      <form class="dialog-body form-grid" id="channelForm">
+        <label><span>线路名称</span><input type="text" id="channelNameInput" maxlength="80" required></label>
+        <label><span>主题说明</span><textarea id="channelTopicInput" maxlength="255" rows="3"></textarea></label>
+      </form>
+      <footer class="dialog-actions split-actions">
+        <button type="button" class="classic-button danger" id="archiveChannelBtn" hidden><i data-lucide="archive"></i><span>归档线路</span></button>
+        <span></span>
+        <button type="button" class="classic-button" data-close-modal="channelModal">取消</button>
+        <button type="submit" form="channelForm" class="classic-button primary" id="saveChannelBtn"><i data-lucide="save"></i><span>保存</span></button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-layer" id="confirmModal" hidden>
+    <section class="system-dialog confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <header class="dialog-titlebar"><strong id="confirmTitle">确认操作</strong><button type="button" class="dialog-close" data-close-modal="confirmModal" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button></header>
+      <div class="dialog-body confirm-body"><span class="warning-mark" aria-hidden="true">!</span><p id="confirmMessage"></p></div>
+      <footer class="dialog-actions"><button type="button" class="classic-button" id="confirmCancelBtn">取消</button><button type="button" class="classic-button danger" id="confirmAcceptBtn">确认</button></footer>
+    </section>
+  </div>
+
+  <div class="modal-layer image-viewer-layer" id="imageViewerModal" hidden>
+    <section class="system-dialog image-viewer-dialog" role="dialog" aria-modal="true" aria-label="查看图片">
+      <header class="dialog-titlebar"><strong id="imageViewerTitle">机构图片</strong><button type="button" class="dialog-close" data-close-modal="imageViewerModal" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button></header>
+      <div class="image-viewer-body"><img id="imageViewerImage" alt="聊天图片大图"></div>
+    </section>
+  </div>
+
+  <div class="reaction-menu" id="reactionMenu" hidden></div>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="alert-flash" id="alertFlash" aria-hidden="true"><span class="agency-mark"></span><strong>优先通讯呼叫</strong></div>
+
+  <script src="/assets/vendor/lucide.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

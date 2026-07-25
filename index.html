@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>AgencyOS · 三角机构内网</title>
+  <link rel="icon" href="/assets/agencyos-icons/workbench.svg">
+  <link rel="stylesheet" href="/assets/css/system-entry.css">
+  <link rel="stylesheet" href="/assets/css/system-ui-polish.css">
+  <link rel="stylesheet" href="/assets/css/desktop-shell.css">
+  <link rel="stylesheet" href="/assets/css/workbench.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="auth-locked">
+  <section class="boot-screen" id="bootScreen">
+    <div class="boot-panel">
+      <div class="entry-window-titlebar">
+        <span class="entry-window-title">AgencyOS 安全启动程序</span>
+        <span class="entry-window-state">BOOT 9.7.3</span>
+      </div>
+      <div class="boot-panel-body">
+        <aside class="boot-identity" aria-hidden="true">
+          <span class="boot-emblem"></span>
+          <strong>AGENCY OS</strong>
+          <small>INTERNAL SYSTEM</small>
+          <div class="boot-telemetry">
+            <span class="boot-telemetry-row"><span>CHANNEL</span><b>LOCAL-07</b></span>
+            <span class="boot-telemetry-row"><span>PACKETS</span><b id="bootPacketValue">000128</b></span>
+            <span class="boot-telemetry-row"><span>FILTER</span><b>STANDBY</b></span>
+          </div>
+        </aside>
+        <section class="boot-console" aria-label="系统启动诊断">
+          <div class="boot-console-header">
+            <span>启动诊断记录</span>
+            <span class="boot-console-stage" id="bootStageLabel">PHASE 01 / 09</span>
+          </div>
+          <div class="boot-code" id="bootCode" role="log" aria-live="polite"></div>
+        </section>
+      </div>
+      <div class="boot-footer">
+        <div class="boot-footer-head">
+          <div class="boot-logo"><span class="banner-triangle"></span><span>TRIANGLE AGENCY INTERNAL SYSTEM</span></div>
+          <div class="boot-progress-meta"><span>系统装载进度</span><span class="boot-progress-value" id="bootProgressText">00%</span></div>
+        </div>
+        <div class="boot-progress" role="progressbar" aria-label="系统装载进度"><span id="bootProgressBar"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="welcome-screen hidden" id="welcomeScreen">
+    <div class="welcome-panel">
+      <div class="entry-window-titlebar">
+        <span class="entry-window-title">AgencyOS 身份核验</span>
+        <span class="entry-window-state">CLEARANCE CHECK</span>
+      </div>
+      <div class="welcome-panel-body">
+        <div class="welcome-identity-head">
+          <div class="welcome-logo"><span class="banner-triangle"></span><span>IDENTITY CONFIRMED</span></div>
+          <div class="welcome-message" id="welcomeMessage">欢迎回来</div>
+        </div>
+        <div class="welcome-code" id="welcomeCode" role="log" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="auth-screen hidden" id="authScreen">
+    <div class="auth-panel">
+      <div class="entry-window-titlebar">
+        <span class="entry-window-title">AgencyOS 机构内网登录</span>
+        <span class="entry-window-state">SECURE CHANNEL</span>
+      </div>
+      <div class="auth-panel-body">
+        <aside class="auth-security-rail" aria-hidden="true">
+          <span class="auth-security-mark"></span>
+          <h2>TRIANGLE AGENCY</h2>
+          <p>内部员工身份认证终端</p>
+          <div class="auth-security-list">
+            <span class="auth-security-row"><span>认知滤网</span><b>ONLINE</b></span>
+            <span class="auth-security-row"><span>现实锚点</span><b>STABLE</b></span>
+            <span class="auth-security-row"><span>会话通道</span><b>ENCRYPTED</b></span>
+          </div>
+        </aside>
+        <main class="auth-main">
+          <div class="auth-brand">
+            <div class="banner-triangle" aria-hidden="true"></div>
+            <div>
+              <div class="auth-brand-title">Agency<span class="accent-os">OS</span></div>
+              <div class="auth-brand-subtitle">Triangle Agency 在线控制台</div>
+            </div>
+          </div>
+          <form class="auth-form" id="loginForm">
+            <label class="auth-field">
+              <span>用户名</span>
+              <input type="text" id="loginUsername" autocomplete="username" required>
+            </label>
+            <label class="auth-field">
+              <span>密码</span>
+              <input type="password" id="loginPassword" autocomplete="current-password" required>
+            </label>
+            <button type="submit" class="auth-primary-btn" id="loginSubmitBtn">验证身份并登录</button>
+            <p class="auth-error" id="loginError" role="alert"></p>
+          </form>
+        </main>
+      </div>
+      <div class="auth-statusbar">
+        <span>端点：AGENCYOS / LOCAL SESSION</span>
+        <span>认证服务：<strong>在线</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <main class="desktop-shell" id="desktopShell" hidden>
+    <div class="desktop-watermark">AGENCY OS</div>
+
+    <nav class="desktop-icons" id="desktopIcons" aria-label="桌面应用">
+      <button type="button" class="desktop-icon" data-window-target="workbenchWindow">
+        <span class="desktop-icon-symbol"><img src="/assets/agencyos-icons/workbench.svg" alt=""></span>
+        <span>工作台</span>
+      </button>
+      <button type="button" class="desktop-icon gm-desktop-entry" data-gm-only-launch data-window-target="gmAdminWindow" hidden>
+        <span class="desktop-icon-symbol"><img src="/assets/agencyos-icons/admin.svg" alt=""></span>
+        <span>管理后台</span>
+      </button>
+      <button type="button" class="desktop-icon" data-window-target="careerWindow">
+        <span class="desktop-icon-symbol"><img src="/assets/agencyos-icons/career.svg" alt=""></span>
+        <span>职业生涯</span>
+      </button>
+      <button type="button" class="desktop-icon" data-window-target="requisitionWindow">
+        <span class="desktop-icon-symbol"><img src="/assets/agencyos-icons/requisitions.svg" alt=""></span>
+        <span>申领物库</span>
+      </button>
+      <button type="button" class="desktop-icon" data-window-target="attendanceWindow">
+        <span class="desktop-icon-symbol"><img src="/assets/agencyos-icons/attendance.svg" alt=""></span>
+        <span>打卡签到</span>
+      </button>
+      <button type="button" class="desktop-icon" data-window-target="actionBoardWindow">
+        <span class="desktop-icon-symbol"><img src="/assets/agencyos-icons/board.svg" alt=""></span>
+        <span>行动白板</span>
+      </button>
+      <button type="button" class="desktop-icon" data-window-target="triangleChatWindow">
+        <span class="desktop-icon-symbol">
+          <img src="/assets/agencyos-icons/chat.svg" alt="">
+          <span class="desktop-badge" id="desktopChatBadge" hidden>0</span>
+        </span>
+        <span>三角特讯</span>
+      </button>
+      <button type="button" class="desktop-icon" data-window-target="mailWindow">
+        <span class="desktop-icon-symbol">
+          <img src="/assets/agencyos-icons/emergency.svg" alt="">
+          <span class="desktop-badge" id="desktopMailBadge" hidden>0</span>
+        </span>
+        <span>紧急处理</span>
+      </button>
+      <button type="button" class="desktop-icon" data-window-target="manualWindow">
+        <span class="desktop-icon-symbol"><img src="/assets/agencyos-icons/manual.svg" alt=""></span>
+        <span>我的手册1998：专业版</span>
+      </button>
+      <button type="button" class="desktop-icon gm-desktop-entry" data-gm-only-launch data-window-target="commendationWindow" hidden>
+        <span class="desktop-icon-symbol"><img src="/assets/agencyos-icons/commendation.svg" alt=""></span>
+        <span>嘉奖评级</span>
+      </button>
+      <button type="button" class="desktop-icon gm-desktop-entry" data-gm-only-launch data-window-target="chaosWindow" hidden>
+        <span class="desktop-icon-symbol"><img src="/assets/agencyos-icons/chaos.svg" alt=""></span>
+        <span>混沌掌控者</span>
+      </button>
+      <button type="button" class="desktop-icon gm-desktop-entry" data-gm-only-launch data-window-target="scheduleWindow" hidden>
+        <span class="desktop-icon-symbol"><img src="/assets/agencyos-icons/schedule.svg" alt=""></span>
+        <span>个人日程表</span>
+      </button>
+    </nav>
+
+    <section class="desktop-window workbench-window" id="workbenchWindow" data-window hidden>
+      <header class="desktop-window-titlebar" data-window-drag>
+        <span class="desktop-window-title"><img class="desktop-window-title-icon" src="/assets/agencyos-icons/workbench.svg" alt="">工作台</span>
+        <span class="desktop-window-controls">
+          <button type="button" class="desktop-window-control" data-window-control data-window-minimize title="最小化">_</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-maximize title="最大化">□</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-close title="关闭">×</button>
+        </span>
+      </header>
+      <div class="desktop-window-body">
+        <div class="workbench-app">
+          <header class="workbench-toolbar">
+            <div class="workbench-brand">
+              <span class="agency-mark" aria-hidden="true"></span>
+          <span class="workbench-brand-copy"><strong>三角机构</strong><small>INTERNAL OPERATIONS DESK</small></span>
+            </div>
+
+            <section class="workbench-mission-summary" tabindex="0">
+              <div class="workbench-mission-line">
+                <strong id="currentMissionName">暂无当前任务</strong>
+                <span class="workbench-mission-code" id="currentMissionCode">UNASSIGNED</span>
+              </div>
+              <span class="workbench-mission-date" id="currentMissionDate">计划日期：—</span>
+              <div class="workbench-mission-popover" id="currentMissionPopover"></div>
+            </section>
+
+            <div class="workbench-toolbar-actions">
+              <div class="agent-picker">
+                <button type="button" class="agent-picker-trigger" id="agentPickerTrigger" aria-expanded="false">
+                  <span id="agentPickerLabel">选择特工</span>
+                  <span class="agent-picker-count" id="agentPickerCount">全部</span>
+                  <span aria-hidden="true">▼</span>
+                </button>
+                <div class="agent-picker-menu" id="agentPickerMenu"></div>
+              </div>
+
+              <div class="dice-launch-cluster" aria-label="机构掷骰">
+                <div class="extra-dice-toggle-grid" aria-label="额外骰子">
+                  <button type="button" class="extra-die-toggle" data-extra-die="4" aria-pressed="false" title="额外投掷 D4">D4</button>
+                  <button type="button" class="extra-die-toggle" data-extra-die="6" aria-pressed="false" title="额外投掷 D6">D6</button>
+                  <button type="button" class="extra-die-toggle" data-extra-die="8" aria-pressed="false" title="额外投掷 D8">D8</button>
+                  <button type="button" class="extra-die-toggle" data-extra-die="10" aria-pressed="false" title="额外投掷 D10">D10</button>
+                  <button type="button" class="extra-die-toggle" data-extra-die="12" aria-pressed="false" title="额外投掷 D12">D12</button>
+                  <button type="button" class="extra-die-toggle" data-extra-die="20" aria-pressed="false" title="额外投掷 D20">D20</button>
+                </div>
+                <button type="button" class="agency-dice-launch" id="agencyDiceButton" title="投掷机构骰子"><span>机构掷骰</span></button>
+              </div>
+
+              <button type="button" class="toolbar-icon-button" id="missionArchiveButton" title="任务档案库">
+                <img src="/assets/agencyos-icons/schedule.svg" alt=""><span>任务档案</span>
+              </button>
+              <button type="button" class="toolbar-icon-button" id="siphonButton" title="受限文件" hidden>
+                <img src="/assets/agencyos-icons/manual.svg" alt=""><span>U???</span>
+              </button>
+              <div class="workbench-session">
+                <span class="workbench-session-avatar" id="sessionUserAvatar" aria-hidden="true">?</span>
+                <span class="workbench-session-copy">
+                  <strong id="sessionUserName">未登录</strong>
+                  <small id="sessionUserRole">离线</small>
+                </span>
+              </div>
+            </div>
+          </header>
+
+          <div class="workbench-layout">
+            <aside class="workbench-sidebar">
+              <div class="workbench-panel-heading">机构状态</div>
+              <div class="workbench-panel-body"><div class="agency-metric-list" id="agencyMetrics"></div></div>
+              <div class="workbench-panel-heading">机构总经理</div>
+              <div class="workbench-panel-body">
+                <div class="gm-summary" id="gmSummary"></div>
+                <button type="button" class="os-button gm-public-file-button" id="gmLoreButton">总经理公开档案</button>
+              </div>
+              <div class="workbench-panel-heading">机构动态</div>
+              <div class="workbench-panel-body"><div class="agency-news-list" id="agencyNewsList"></div></div>
+              <div class="workbench-panel-body" id="workbenchStatusLine">等待机构档案同步</div>
+            </aside>
+
+            <main class="workbench-agent-viewport">
+              <div class="agent-card-row" id="agentCardRow">
+                <div class="workbench-empty">正在加载特工档案…</div>
+              </div>
+            </main>
+
+            <aside class="dice-history-panel">
+              <header class="dice-history-header">
+                <strong>掷骰记录</strong>
+                <button type="button" class="dice-history-clear" id="diceHistoryClearButton">清空</button>
+              </header>
+              <div class="dice-history-list" id="diceHistoryList">
+                <div class="dice-history-empty">暂无记录</div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="desktop-window gm-admin-window" id="gmAdminWindow" data-window data-gm-only="true" hidden>
+      <header class="desktop-window-titlebar" data-window-drag>
+        <span class="desktop-window-title"><img class="desktop-window-title-icon" src="/assets/agencyos-icons/admin.svg" alt="">管理后台</span>
+        <span class="desktop-window-controls">
+          <button type="button" class="desktop-window-control" data-window-control data-window-minimize>_</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-maximize>□</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-close>×</button>
+        </span>
+      </header>
+      <div class="desktop-window-body"><iframe title="管理后台" data-src="/gm-editor/"></iframe></div>
+    </section>
+
+    <section class="desktop-window career-window" id="careerWindow" data-window hidden>
+      <header class="desktop-window-titlebar" data-window-drag>
+        <span class="desktop-window-title"><img class="desktop-window-title-icon" src="/assets/agencyos-icons/career.svg" alt="">职业生涯</span>
+        <span class="desktop-window-controls">
+          <button type="button" class="desktop-window-control" data-window-control data-window-minimize>_</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-maximize>□</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-close>×</button>
+        </span>
+      </header>
+      <div class="desktop-window-body"><iframe title="职业生涯" data-src="/career/"></iframe></div>
+    </section>
+
+    <section class="desktop-window requisition-window" id="requisitionWindow" data-window hidden>
+      <header class="desktop-window-titlebar" data-window-drag>
+        <span class="desktop-window-title"><img class="desktop-window-title-icon" src="/assets/agencyos-icons/requisitions.svg" alt="">申领物库</span>
+        <span class="desktop-window-controls">
+          <button type="button" class="desktop-window-control" data-window-control data-window-minimize>_</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-maximize>□</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-close>×</button>
+        </span>
+      </header>
+      <div class="desktop-window-body"><iframe title="申领物库" data-src="/requisitions/"></iframe></div>
+    </section>
+
+    <section class="desktop-window attendance-window" id="attendanceWindow" data-window hidden>
+      <header class="desktop-window-titlebar" data-window-drag>
+        <span class="desktop-window-title"><img class="desktop-window-title-icon" src="/assets/agencyos-icons/attendance.svg" alt="">打卡签到</span>
+        <span class="desktop-window-controls">
+          <button type="button" class="desktop-window-control" data-window-control data-window-minimize>_</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-maximize>□</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-close>×</button>
+        </span>
+      </header>
+      <div class="desktop-window-body"><iframe title="打卡签到" data-src="/attendance/"></iframe></div>
+    </section>
+
+    <section class="desktop-window action-board-window" id="actionBoardWindow" data-window hidden>
+      <header class="desktop-window-titlebar" data-window-drag>
+        <span class="desktop-window-title"><img class="desktop-window-title-icon" src="/assets/agencyos-icons/board.svg" alt="">行动白板</span>
+        <span class="desktop-window-controls">
+          <button type="button" class="desktop-window-control" data-window-control data-window-minimize>_</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-maximize>□</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-close>×</button>
+        </span>
+      </header>
+      <div class="desktop-window-body"><iframe title="行动白板" data-src="/action-board/"></iframe></div>
+    </section>
+
+    <section class="desktop-window chat-window" id="triangleChatWindow" data-window hidden>
+      <header class="desktop-window-titlebar" data-window-drag>
+        <span class="desktop-window-title"><img class="desktop-window-title-icon" src="/assets/agencyos-icons/chat.svg" alt="">三角特讯</span>
+        <span class="desktop-window-controls">
+          <button type="button" class="desktop-window-control" data-window-control data-window-minimize>_</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-maximize>□</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-close>×</button>
+        </span>
+      </header>
+      <div class="desktop-window-body"><iframe title="三角特讯" data-src="/triangle-chat/"></iframe></div>
+    </section>
+
+    <section class="desktop-window mail-window" id="mailWindow" data-window hidden>
+      <header class="desktop-window-titlebar" data-window-drag>
+        <span class="desktop-window-title"><img class="desktop-window-title-icon" src="/assets/agencyos-icons/emergency.svg" alt="">紧急处理</span>
+        <span class="desktop-window-controls">
+          <button type="button" class="desktop-window-control" data-window-control data-window-minimize>_</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-maximize>□</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-close>×</button>
+        </span>
+      </header>
+      <div class="desktop-window-body mail-window-body">
+        <div class="mail-app">
+          <aside class="mail-sidebar">
+            <div class="mail-toolbar"><input type="search" id="mailSearchInput" placeholder="检索机构邮件…"></div>
+            <div class="mail-list" id="mailList"></div>
+            <div class="mail-pagination">
+              <button type="button" class="os-button" id="mailPrevButton">上一页</button>
+              <span id="mailPageLabel">1 / 1</span>
+              <button type="button" class="os-button" id="mailNextButton">下一页</button>
+            </div>
+          </aside>
+          <section class="mail-detail" id="mailDetail"><div class="mail-detail-empty">请选择一封机构邮件</div></section>
+        </div>
+      </div>
+    </section>
+
+    <section class="desktop-window manual-window" id="manualWindow" data-window hidden>
+      <header class="desktop-window-titlebar" data-window-drag>
+        <span class="desktop-window-title"><img class="desktop-window-title-icon" src="/assets/agencyos-icons/manual.svg" alt="">我的手册1998：专业版</span>
+        <span class="desktop-window-controls">
+          <button type="button" class="desktop-window-control" data-window-control data-window-minimize>_</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-maximize>□</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-close>×</button>
+        </span>
+      </header>
+      <div class="desktop-window-body"><iframe title="我的手册1998：专业版" data-src="/manual/"></iframe></div>
+    </section>
+
+    <section class="desktop-window commendation-window" id="commendationWindow" data-window data-gm-only="true" hidden>
+      <header class="desktop-window-titlebar" data-window-drag>
+        <span class="desktop-window-title"><img class="desktop-window-title-icon" src="/assets/agencyos-icons/commendation.svg" alt="">嘉奖评级</span>
+        <span class="desktop-window-controls">
+          <button type="button" class="desktop-window-control" data-window-control data-window-minimize>_</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-maximize>□</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-close>×</button>
+        </span>
+      </header>
+      <div class="desktop-window-body"><div class="utility-app" id="commendationApp"></div></div>
+    </section>
+
+    <section class="desktop-window chaos-window" id="chaosWindow" data-window data-gm-only="true" hidden>
+      <header class="desktop-window-titlebar" data-window-drag>
+        <span class="desktop-window-title"><img class="desktop-window-title-icon" src="/assets/agencyos-icons/chaos.svg" alt="">混沌掌控者</span>
+        <span class="desktop-window-controls">
+          <button type="button" class="desktop-window-control" data-window-control data-window-minimize>_</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-maximize>□</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-close>×</button>
+        </span>
+      </header>
+      <div class="desktop-window-body"><div class="utility-app" id="chaosApp"></div></div>
+    </section>
+
+    <section class="desktop-window schedule-window" id="scheduleWindow" data-window data-gm-only="true" hidden>
+      <header class="desktop-window-titlebar" data-window-drag>
+        <span class="desktop-window-title"><img class="desktop-window-title-icon" src="/assets/agencyos-icons/schedule.svg" alt="">个人日程表</span>
+        <span class="desktop-window-controls">
+          <button type="button" class="desktop-window-control" data-window-control data-window-minimize>_</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-maximize>□</button>
+          <button type="button" class="desktop-window-control" data-window-control data-window-close>×</button>
+        </span>
+      </header>
+      <div class="desktop-window-body"><iframe title="个人日程表" data-src="/gm-editor/missions.html"></iframe></div>
+    </section>
+
+    <aside class="desktop-music-player" id="desktopMusicPlayer" hidden>
+      <button type="button" class="music-dock-collapsed" id="musicDockToggle" aria-expanded="false">
+        <span class="music-dock-mark" aria-hidden="true"><i data-lucide="radio"></i></span>
+        <span class="music-dock-copy"><strong id="musicDockTitle">播放器</strong><small id="musicDockStatus">STANDBY</small></span>
+        <span class="music-level-bars" id="musicLevelBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <section class="music-player-panel" id="musicPlayerPanel" aria-label="机构音乐播放器" hidden>
+        <header class="music-player-titlebar">
+          <span class="music-player-brand"><span class="music-player-mark" aria-hidden="true"></span><span><strong>三角机构</strong><small>INTERNAL AUDIO RELAY / 98</small></span></span>
+          <span class="music-player-network"><i data-lucide="radio"></i><span id="musicNetworkLabel">正在接入播放器</span></span>
+          <button type="button" class="music-icon-button" id="musicCollapseBtn" title="折叠播放器"><i data-lucide="chevron-down"></i></button>
+        </header>
+        <div class="music-player-layout">
+          <section class="music-now-panel">
+            <div class="music-now-display">
+              <div class="music-record-visual" id="musicRecordVisual" aria-hidden="true"><span class="music-record-center"></span></div>
+              <div class="music-now-copy">
+                <span class="music-now-kicker" id="musicNowKicker">当前公共声道</span>
+                <strong id="musicNowTitle">未选择音乐</strong>
+                <small id="musicNowSource">等待总经理配置播放列表</small>
+              </div>
+            </div>
+            <div class="music-progress-block">
+              <input type="range" id="musicSeekInput" min="0" max="1000" value="0" aria-label="播放进度">
+              <div class="music-time-row"><span id="musicElapsedLabel">00:00</span><span id="musicPlaybackLabel">已停止</span><span id="musicDurationLabel">--:--</span></div>
+            </div>
+            <div class="music-transport" id="musicTransport" hidden>
+              <button type="button" class="music-icon-button" id="musicPreviousBtn" title="上一曲"><i data-lucide="skip-back"></i></button>
+              <button type="button" class="music-icon-button music-play-button" id="musicPlayPauseBtn" title="播放"><i data-lucide="play"></i></button>
+              <button type="button" class="music-icon-button" id="musicStopBtn" title="停止"><i data-lucide="square"></i></button>
+              <button type="button" class="music-icon-button" id="musicNextBtn" title="下一曲"><i data-lucide="skip-forward"></i></button>
+            </div>
+            <div class="music-volume-row">
+              <button type="button" class="music-icon-button" id="musicMuteBtn" title="静音"><i data-lucide="volume-2"></i></button>
+              <input type="range" id="musicVolumeInput" min="0" max="100" value="70" aria-label="音量">
+              <output id="musicVolumeLabel" for="musicVolumeInput">70%</output>
+            </div>
+            <div class="music-player-notice" id="musicPlayerNotice">等待播放器同步。</div>
+          </section>
+          <section class="music-library-panel" id="musicLibraryPanel" hidden>
+            <header class="music-library-header">
+              <span><strong>总经理播放列表</strong><small id="musicLibraryCount">0 条曲目</small></span>
+              <span class="music-library-page" id="musicLibraryPageLabel">1 / 1</span>
+            </header>
+            <div class="music-library-toolbar">
+              <button type="button" class="music-command-button" id="musicAddUrlBtn"><i data-lucide="link"></i><span>URL</span></button>
+              <button type="button" class="music-command-button" id="musicUploadBtn"><i data-lucide="upload"></i><span>批量上传</span></button>
+              <button type="button" class="music-command-button" id="musicImportBtn"><i data-lucide="file-json"></i><span>导入 JSON</span></button>
+              <button type="button" class="music-command-button" id="musicScanBtn"><i data-lucide="folder-search"></i><span>扫描目录</span></button>
+            </div>
+            <form class="music-inline-form" id="musicUrlForm" hidden>
+              <div class="music-form-title"><strong>新增 URL 音乐</strong><button type="button" class="music-icon-button" data-music-form-close="musicUrlForm"><i data-lucide="x"></i></button></div>
+              <label><span>显示名称</span><input type="text" id="musicUrlTitleInput" maxlength="255" required></label>
+              <label><span>音乐地址</span><input type="url" id="musicUrlInput" maxlength="2000" required></label>
+              <div class="music-form-actions"><button type="button" class="music-text-button" data-music-form-close="musicUrlForm">取消</button><button type="submit" class="music-text-button primary">加入列表</button></div>
+            </form>
+            <form class="music-inline-form" id="musicEditForm" hidden>
+              <div class="music-form-title"><strong>修改音乐条目</strong><button type="button" class="music-icon-button" data-music-form-close="musicEditForm"><i data-lucide="x"></i></button></div>
+              <input type="hidden" id="musicEditIdInput">
+              <label><span>显示名称</span><input type="text" id="musicEditTitleInput" maxlength="255" required></label>
+              <label id="musicEditUrlLabel"><span>音乐地址</span><input type="url" id="musicEditUrlInput" maxlength="2000"></label>
+              <label><span>排序值</span><input type="number" id="musicEditOrderInput" min="-999999" max="999999" step="1"></label>
+              <div class="music-form-actions"><button type="button" class="music-text-button" data-music-form-close="musicEditForm">取消</button><button type="submit" class="music-text-button primary">保存修改</button></div>
+            </form>
+            <div class="music-track-list" id="musicTrackList"></div>
+            <footer class="music-library-pagination">
+              <button type="button" class="music-icon-button" id="musicLibraryPrevBtn" title="上一页"><i data-lucide="chevron-left"></i></button>
+              <span id="musicLibraryRangeLabel">0 - 0</span>
+              <button type="button" class="music-icon-button" id="musicLibraryNextBtn" title="下一页"><i data-lucide="chevron-right"></i></button>
+            </footer>
+          </section>
+        </div>
+        <div class="music-confirm-layer" id="musicConfirmLayer" hidden>
+          <section class="music-confirm-dialog" role="alertdialog" aria-modal="true">
+            <header><strong id="musicConfirmTitle">删除音乐</strong></header>
+            <div><span aria-hidden="true">!</span><p id="musicConfirmMessage"></p></div>
+            <footer><button type="button" class="music-text-button" id="musicConfirmCancelBtn">取消</button><button type="button" class="music-text-button danger" id="musicConfirmDeleteBtn">实际删除</button></footer>
+          </section>
+        </div>
+      </section>
+      <input type="file" id="musicUploadInput" accept="audio/*" multiple hidden>
+      <input type="file" id="musicImportInput" accept="application/json,.json" hidden>
+    </aside>
+
+    <footer class="desktop-taskbar">
+      <button type="button" class="desktop-start" id="desktopStartBtn">▲ AgencyOS</button>
+      <section class="desktop-start-menu" id="desktopStartMenu">
+        <header class="desktop-start-menu-title">
+          <span class="desktop-start-menu-mark" aria-hidden="true"></span>
+          <span class="desktop-start-menu-brand"><strong>AGENCYOS</strong><small>INTERNAL DESKTOP 1998</small></span>
+        </header>
+        <div class="desktop-start-menu-user">
+          <span class="desktop-start-menu-avatar" aria-hidden="true"></span>
+          <span class="desktop-start-menu-user-copy">
+            <span class="desktop-start-menu-user-name" id="startMenuUserName">未登录</span>
+            <span class="desktop-start-menu-user-meta" id="startMenuUserMeta">SESSION OFFLINE</span>
+          </span>
+        </div>
+        <div class="desktop-start-menu-section-label">已授权应用</div>
+        <div class="desktop-start-menu-apps">
+          <button type="button" data-window-target="workbenchWindow"><img src="/assets/agencyos-icons/workbench.svg" alt="">工作台</button>
+          <button type="button" class="gm-desktop-entry" data-gm-only-launch data-window-target="gmAdminWindow" hidden><img src="/assets/agencyos-icons/admin.svg" alt="">管理后台</button>
+          <button type="button" data-window-target="careerWindow"><img src="/assets/agencyos-icons/career.svg" alt="">职业生涯</button>
+          <button type="button" data-window-target="requisitionWindow"><img src="/assets/agencyos-icons/requisitions.svg" alt="">申领物库</button>
+          <button type="button" data-window-target="attendanceWindow"><img src="/assets/agencyos-icons/attendance.svg" alt="">打卡签到</button>
+          <button type="button" data-window-target="actionBoardWindow"><img src="/assets/agencyos-icons/board.svg" alt="">行动白板</button>
+          <button type="button" data-window-target="triangleChatWindow"><img src="/assets/agencyos-icons/chat.svg" alt="">三角特讯</button>
+          <button type="button" data-window-target="mailWindow"><img src="/assets/agencyos-icons/emergency.svg" alt="">紧急处理</button>
+          <button type="button" data-window-target="manualWindow"><img src="/assets/agencyos-icons/manual.svg" alt="">我的手册1998：专业版</button>
+          <button type="button" class="gm-desktop-entry" data-gm-only-launch data-window-target="commendationWindow" hidden><img src="/assets/agencyos-icons/commendation.svg" alt="">嘉奖评级</button>
+          <button type="button" class="gm-desktop-entry" data-gm-only-launch data-window-target="chaosWindow" hidden><img src="/assets/agencyos-icons/chaos.svg" alt="">混沌掌控者</button>
+          <button type="button" class="gm-desktop-entry" data-gm-only-launch data-window-target="scheduleWindow" hidden><img src="/assets/agencyos-icons/schedule.svg" alt="">个人日程表</button>
+        </div>
+        <div class="desktop-start-menu-session">
+          <a class="start-menu-source" id="startSourceLink" href="#" target="_blank" rel="noopener noreferrer" hidden>
+            <span class="start-menu-source-mark" aria-hidden="true">&lt;/&gt;</span>
+            <span class="start-menu-source-copy"><strong>&#24320;&#25918;&#28304;&#20195;&#30721;</strong><small>AGPL-3.0-only</small></span>
+          </a>
+          <button type="button" class="start-menu-logout" id="startLogoutBtn">
+            <span class="start-menu-power" aria-hidden="true">⏻</span>
+            <span class="start-menu-logout-copy"><strong>注销当前身份</strong><small>结束本次机构内网会话</small></span>
+          </button>
+        </div>
+      </section>
+      <div class="desktop-taskbar-windows" id="desktopTaskbarWindows"></div>
+      <div class="desktop-clock" id="desktopClock">--:--</div>
+    </footer>
+  </main>
+
+  <div class="desktop-toast-stack" id="desktopToastStack" aria-live="polite"></div>
+
+  <section class="os-dialog-layer" id="missionArchiveLayer">
+    <div class="os-dialog large">
+      <header class="os-dialog-titlebar"><span>任务档案库</span><button type="button" class="os-dialog-close" data-dialog-close="missionArchiveLayer">×</button></header>
+      <div class="os-dialog-content">
+        <div class="mission-archive-layout">
+          <aside class="mission-archive-list" id="missionArchiveList"></aside>
+          <article class="mission-report-view" id="missionReportView"></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="os-dialog-layer agency-dice-layer" id="agencyDiceLayer">
+    <div class="os-dialog agency-dice-dialog">
+      <header class="os-dialog-titlebar">
+        <span>机构掷骰 · 同步判定</span>
+        <span class="agency-dice-actions">
+          <button type="button" class="agency-dice-intervene" id="agencyDiceInterveneButton">骰点干预</button>
+          <button type="button" class="os-dialog-close" id="agencyDiceCloseButton" aria-label="关闭">×</button>
+        </span>
+      </header>
+      <div class="os-dialog-content">
+        <div class="agency-dice-stage" id="agencyDiceStage">
+          <canvas class="agency-dice-canvas" id="agencyDiceCanvas"></canvas>
+          <div class="sublimation-overlay" id="agencySublimationOverlay" aria-hidden="true"></div>
+        </div>
+        <div class="agency-dice-summary">
+          <div class="agency-dice-values" id="agencyDiceValues"></div>
+          <div class="agency-dice-result" id="agencyDiceResult">等待判定</div>
+          <div class="agency-dice-roller" id="agencyDiceRoller"></div>
+        </div>
+        <div class="agency-dice-editors" id="agencyDiceEditors"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="os-dialog-layer" id="diceClearLayer">
+    <div class="os-dialog" style="width:min(430px,94vw)">
+      <header class="os-dialog-titlebar"><span>清空掷骰记录</span><button type="button" class="os-dialog-close" id="diceClearCloseButton">×</button></header>
+      <div class="os-dialog-content"><p>此操作会删除数据库中的全部机构骰子历史记录。</p></div>
+      <footer class="os-dialog-footer">
+        <button type="button" class="os-button" id="diceClearCancelButton">取消</button>
+        <button type="button" class="os-button danger" id="diceClearConfirmButton">确认清空</button>
+      </footer>
+    </div>
+  </section>
+
+  <section class="os-dialog-layer" id="siphonDialogLayer">
+    <div class="os-dialog">
+      <header class="os-dialog-titlebar"><span>U??? · X2 受限连接</span><button type="button" class="os-dialog-close" data-dialog-close="siphonDialogLayer">×</button></header>
+      <div class="os-dialog-content">
+        <div id="siphonPasswordRow">
+          <label>访问密码 <input type="password" class="os-inset" id="siphonPassword" autocomplete="off"></label>
+          <button type="button" class="os-button primary" id="siphonConnectButton">建立连接</button>
+        </div>
+        <p id="siphonError" style="color:#a00018"></p>
+        <div id="siphonContent"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="os-dialog-layer" id="gmLoreLayer">
+    <div class="os-dialog">
+      <header class="os-dialog-titlebar"><span>总经理公开档案</span><button type="button" class="os-dialog-close" data-dialog-close="gmLoreLayer">×</button></header>
+      <div class="os-dialog-content gm-lore-content" id="gmLoreContent"></div>
+    </div>
+  </section>
+
+  <section class="modal-overlay anomaly-question-prompt-overlay" id="anomalyQuestionPromptOverlay" role="dialog" aria-modal="true">
+    <div class="modal anomaly-question-prompt-modal">
+      <div class="modal-header anomaly-question-prompt-header">
+        <h3 class="modal-title"><span class="agency-prompt-mark" aria-hidden="true"></span>为人所知问答</h3>
+        <span class="anomaly-question-required">RESPONSE REQUIRED</span>
+      </div>
+      <div class="modal-body anomaly-question-prompt-body">
+        <div class="anomaly-question-prompt-file">
+          <strong id="anomalyQuestionPromptTarget">目标特工</strong>
+          <small id="anomalyQuestionPromptMeta"></small>
+        </div>
+        <div class="anomaly-question-prompt-question" id="anomalyQuestionPromptText"></div>
+        <label class="anomaly-question-answer"><input type="radio" name="anomalyQuestionAnswer" id="anomalyQuestionPromptChoiceA" value="a"><span id="anomalyQuestionPromptAnswerA"></span></label>
+        <label class="anomaly-question-answer"><input type="radio" name="anomalyQuestionAnswer" id="anomalyQuestionPromptChoiceB" value="b"><span id="anomalyQuestionPromptAnswerB"></span></label>
+      </div>
+      <div class="anomaly-question-prompt-footer">
+        <span id="anomalyQuestionPromptQueue">必须选择一个答案后提交</span>
+        <button type="button" class="agency-classic-button primary" id="anomalyQuestionPromptSubmit" disabled>提交答案</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="modal-overlay anomaly-unlock-notice-overlay" id="anomalyUnlockNoticeOverlay" role="dialog" aria-modal="true">
+    <div class="modal anomaly-unlock-notice-modal">
+      <div class="modal-header"><h3 class="modal-title">权限变更通知</h3></div>
+      <div class="modal-body anomaly-unlock-notice-body">
+        <span class="agency-unlock-mark" aria-hidden="true"></span>
+        <div>
+          <h3 id="anomalyUnlockNoticeTitle">手册权限已解锁</h3>
+          <p id="anomalyUnlockNoticeText"></p>
+          <div class="anomaly-unlock-tag" id="anomalyUnlockNoticeTag"></div>
+        </div>
+      </div>
+      <div class="anomaly-question-prompt-footer">
+        <span>权限已经写入特工档案</span>
+        <button type="button" class="agency-classic-button primary" id="anomalyUnlockNoticeAcknowledge">确认</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="/assets/vendor/lucide.min.js"></script>
+  <script src="/assets/vendor/howler.core.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/assets/js/system-sequence.js"></script>
+  <script src="/assets/js/desktop-music-player.js"></script>
+  <script src="/assets/js/desktop-anomaly-questions.js"></script>
+  <script src="/assets/js/agency-dice.js"></script>
+  <script src="/assets/js/workbench-app.js"></script>
+  <script src="/assets/js/desktop-shell.js"></script>
+</body>
+</html>

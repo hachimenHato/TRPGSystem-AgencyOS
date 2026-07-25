@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /triangle_soft
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /action-board
+    schedule:
+      interval: monthly

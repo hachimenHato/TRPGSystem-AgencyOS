@@ -1,0 +1,16 @@
+{
+  "templates": [
+    {
+      "id": "example-template",
+      "anomalyName": "示例异常",
+      "abilityName": "示例能力",
+      "aliases": [],
+      "sourcePage": 0,
+      "question": "示例问题",
+      "answerA": "示例答案 A",
+      "tagA": "A1",
+      "answerB": "示例答案 B",
+      "tagB": "B1"
+    }
+  ]
+}

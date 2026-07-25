@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="打卡签到">
+  <rect x="5" y="7" width="31" height="36" fill="#d4d0c8" stroke="#171717" stroke-width="2"/>
+  <path d="M6 8h29v7H6z" fill="#7b1232"/>
+  <rect x="10" y="18" width="21" height="4" fill="#fff" stroke="#777"/>
+  <rect x="10" y="25" width="13" height="3" fill="#9aa5a4"/>
+  <rect x="10" y="31" width="13" height="3" fill="#9aa5a4"/>
+  <path d="M14 11h13" stroke="#fff" stroke-width="2"/>
+  <circle cx="34" cy="33" r="10" fill="#f1f0ec" stroke="#171717" stroke-width="2"/>
+  <path d="M34 27v6l4 3" fill="none" stroke="#123f7a" stroke-width="2.4" stroke-linecap="square"/>
+  <path d="M28 41h13" stroke="#fff" stroke-width="1"/>
+</svg>

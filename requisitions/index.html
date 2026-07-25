@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>申领物库 - AgencyOS</title>
+  <link rel="icon" href="/assets/agencyos-icons/requisitions.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/requisitions/styles.css">
+  <script defer src="/socket.io/socket.io.js"></script>
+  <script defer src="/assets/vendor/lucide.min.js"></script>
+  <script defer src="/requisitions/app.js"></script>
+</head>
+<body>
+  <div class="requisition-app" id="requisitionApp">
+    <header class="agency-header">
+      <div class="agency-brand">
+        <span class="agency-mark" aria-hidden="true"></span>
+        <span class="brand-copy">
+          <strong>三角机构</strong>
+          <small>MATERIAL REQUISITION TERMINAL / 98-PRO</small>
+        </span>
+      </div>
+      <div class="header-status">
+        <span class="connection-lamp" id="connectionLamp" aria-hidden="true"></span>
+        <span id="connectionText">正在连接机构网络</span>
+      </div>
+      <div class="identity-plate" id="identityPlate">
+        <span class="identity-role">身份核验中</span>
+        <strong>--</strong>
+      </div>
+    </header>
+
+    <section class="catalog-toolbar" aria-label="申领物筛选工具栏">
+      <label class="toolbar-field search-field">
+        <span>检索</span>
+        <span class="input-with-icon">
+          <i data-lucide="search" aria-hidden="true"></i>
+          <input id="catalogSearch" type="search" maxlength="120" autocomplete="off" placeholder="名称、来源、说明、条件或备注">
+        </span>
+      </label>
+      <label class="toolbar-field">
+        <span>分类</span>
+        <select id="categoryFilter">
+          <option value="">全部分类</option>
+        </select>
+      </label>
+      <label class="toolbar-field">
+        <span>来源归属</span>
+        <select id="sourceFilter">
+          <option value="">全部来源</option>
+        </select>
+      </label>
+      <label class="toolbar-field gm-only" hidden>
+        <span>状态</span>
+        <select id="availabilityFilter">
+          <option value="all">全部</option>
+          <option value="available">已上架</option>
+          <option value="unavailable">已下架</option>
+        </select>
+      </label>
+      <button class="classic-button icon-button" id="refreshCatalogBtn" type="button" title="刷新目录" aria-label="刷新目录">
+        <i data-lucide="refresh-cw" aria-hidden="true"></i>
+      </button>
+      <span class="toolbar-spacer"></span>
+      <button class="classic-button primary-command gm-only" id="createItemBtn" type="button" hidden>
+        <i data-lucide="package-plus" aria-hidden="true"></i>
+        新建申领物
+      </button>
+    </section>
+
+    <main class="requisition-workspace">
+      <aside class="catalog-pane institutional-pane" aria-label="申领物目录">
+        <div class="pane-heading">
+          <span>机构物资目录</span>
+          <span class="pane-count" id="catalogCount">0 项</span>
+        </div>
+        <div class="catalog-list" id="catalogList" aria-live="polite">
+          <div class="loading-state"><span class="loading-blocks" aria-hidden="true"></span>正在读取目录</div>
+        </div>
+        <nav class="pager" aria-label="申领物目录分页">
+          <button class="classic-button icon-button" id="catalogPrevBtn" type="button" title="上一页" aria-label="上一页">
+            <i data-lucide="chevron-left" aria-hidden="true"></i>
+          </button>
+          <span id="catalogPageText">1 / 1</span>
+          <button class="classic-button icon-button" id="catalogNextBtn" type="button" title="下一页" aria-label="下一页">
+            <i data-lucide="chevron-right" aria-hidden="true"></i>
+          </button>
+        </nav>
+      </aside>
+
+      <section class="detail-pane institutional-pane" aria-label="申领物档案">
+        <div class="pane-heading">
+          <span>申领物技术档案</span>
+          <span class="record-code" id="recordCode">NO RECORD</span>
+        </div>
+        <div class="detail-scroll" id="detailScroll">
+          <div class="empty-detail" id="emptyDetail">
+            <span class="empty-triangle" aria-hidden="true"></span>
+            <strong>未选择申领物</strong>
+            <span>从左侧目录选择一项机构物资</span>
+          </div>
+          <article class="item-detail" id="itemDetail" hidden>
+            <div class="detail-identification">
+              <div class="item-image-well" id="detailImageWell"></div>
+              <div class="detail-title-block">
+                <div class="classification-line">
+                  <span id="detailCategory">--</span>
+                  <span class="availability-stamp" id="detailAvailability">--</span>
+                </div>
+                <h1 id="detailName">--</h1>
+                <div class="detail-source-line">来源归属：<strong id="detailSource">--</strong></div>
+                <div class="price-readout">
+                  <span>花费</span>
+                  <strong id="detailPrice">0</strong>
+                  <span>单位：嘉奖</span>
+                </div>
+                <div class="detail-actions">
+                  <button class="classic-button purchase-command player-only" id="purchaseBtn" type="button" hidden>
+                    <i data-lucide="badge-check" aria-hidden="true"></i>
+                    <span id="purchaseBtnLabel">确认申领</span>
+                  </button>
+                  <button class="classic-button gm-only" id="editItemBtn" type="button" hidden>
+                    <i data-lucide="square-pen" aria-hidden="true"></i>
+                    编辑档案
+                  </button>
+                  <button class="classic-button danger-button gm-only" id="deleteItemBtn" type="button" hidden>
+                    <i data-lucide="trash-2" aria-hidden="true"></i>
+                    删除
+                  </button>
+                </div>
+                <p class="action-reason" id="actionReason"></p>
+              </div>
+            </div>
+
+            <section class="record-section">
+              <h2><span>01</span>物资说明</h2>
+              <div class="record-well" id="detailDescription"></div>
+            </section>
+            <section class="record-section conditions-section">
+              <h2><span>02</span>申领条件</h2>
+              <div class="record-well" id="detailConditions"></div>
+            </section>
+            <section class="record-section notes-section">
+              <h2><span>03</span>机构备注</h2>
+              <div class="record-well" id="detailNotes"></div>
+            </section>
+          </article>
+        </div>
+      </section>
+
+      <aside class="account-pane institutional-pane" aria-label="申领账户和记录">
+        <div class="pane-heading">
+          <span id="accountPaneTitle">特工申领账户</span>
+          <span class="clearance-tag" id="clearanceTag">--</span>
+        </div>
+        <div class="account-summary" id="accountSummary"></div>
+        <section class="side-section inventory-section">
+          <div class="side-heading">
+            <span>当前库存</span>
+            <span id="inventoryCount">0</span>
+          </div>
+          <div class="inventory-list" id="inventoryList"></div>
+        </section>
+        <section class="side-section history-section">
+          <div class="side-heading">
+            <span id="historyHeading">申领记录</span>
+            <button class="small-text-button" id="refreshHistoryBtn" type="button">刷新</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+          <nav class="pager compact-pager" aria-label="申领记录分页">
+            <button class="classic-button icon-button" id="historyPrevBtn" type="button" title="上一页" aria-label="上一页">
+              <i data-lucide="chevron-left" aria-hidden="true"></i>
+            </button>
+            <span id="historyPageText">1 / 1</span>
+            <button class="classic-button icon-button" id="historyNextBtn" type="button" title="下一页" aria-label="下一页">
+              <i data-lucide="chevron-right" aria-hidden="true"></i>
+            </button>
+          </nav>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="agency-statusbar">
+      <span id="statusMessage">系统待命</span>
+      <span id="catalogRevision">目录同步：--</span>
+    </footer>
+  </div>
+
+  <div class="modal-overlay" id="itemEditorOverlay" hidden>
+    <section class="classic-dialog editor-dialog" role="dialog" aria-modal="true" aria-labelledby="itemEditorTitle">
+      <header class="dialog-titlebar">
+        <span><span class="mini-agency-mark" aria-hidden="true"></span><strong id="itemEditorTitle">申领物档案</strong></span>
+        <button class="dialog-close" type="button" data-close-editor aria-label="关闭">×</button>
+      </header>
+      <form class="editor-form" id="itemEditorForm">
+        <div class="editor-grid">
+          <section class="editor-fields">
+            <div class="form-row two-column">
+              <label>
+                <span>申领物名称 *</span>
+                <input id="editName" name="name" type="text" maxlength="255" required>
+              </label>
+              <label>
+                <span>目录分类</span>
+                <input id="editCategory" name="category" type="text" maxlength="80" list="categorySuggestions">
+                <datalist id="categorySuggestions"></datalist>
+              </label>
+            </div>
+            <label class="full-field">
+              <span>来源归属 *</span>
+              <input id="editSource" name="sourceAttribution" type="text" maxlength="160" list="sourceSuggestions" required>
+              <datalist id="sourceSuggestions"></datalist>
+            </label>
+            <div class="form-row two-column compact-columns">
+              <label>
+                <span>花费（单位：嘉奖）</span>
+                <input id="editPrice" name="price" type="number" min="0" max="999999" step="1">
+              </label>
+              <label>
+                <span>排序序号</span>
+                <input id="editSortOrder" name="sortOrder" type="number" min="0" max="2147483647" step="1">
+              </label>
+            </div>
+            <label class="full-field">
+              <span>物资说明</span>
+              <textarea id="editDescription" name="description" rows="6" maxlength="65535"></textarea>
+            </label>
+            <div class="form-row two-column condition-fields">
+              <label>
+                <span>申领条件 *</span>
+                <select id="editConditionType" name="claimConditionType" required>
+                  <option value="unrestricted">无额外申领条件（无限制）</option>
+                  <option value="rank">需求职位序列</option>
+                  <option value="controlled">管控（不可购买）</option>
+                </select>
+              </label>
+              <label id="requiredRankField" hidden>
+                <span>最低职位序列 *</span>
+                <select id="editRequiredRank" name="requiredRank"></select>
+              </label>
+            </div>
+            <label class="full-field">
+              <span>机构备注</span>
+              <textarea id="editNotes" name="notes" rows="4" maxlength="65535"></textarea>
+            </label>
+            <label class="check-field">
+              <input id="editDownlisted" name="isDownlisted" type="checkbox">
+              <span>下架：仅总经理可在申领物库中查看</span>
+            </label>
+          </section>
+          <aside class="image-editor">
+            <span class="field-caption">档案图片</span>
+            <div class="editor-image-preview" id="editorImagePreview"></div>
+            <input id="editImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+            <div class="image-actions">
+              <button class="classic-button" id="chooseImageBtn" type="button">
+                <i data-lucide="image-plus" aria-hidden="true"></i>选择图片
+              </button>
+              <button class="classic-button danger-button" id="removeImageBtn" type="button">
+                <i data-lucide="image-off" aria-hidden="true"></i>移除图片
+              </button>
+            </div>
+            <label class="full-field image-alt-field">
+              <span>图片替代文字（无障碍 / 加载失败）</span>
+              <input id="editImageAlt" name="imageAlt" type="text" maxlength="255">
+              <small>供屏幕阅读器朗读，并在图片无法加载时替代图片；不会作为物资说明显示。</small>
+            </label>
+            <div class="image-spec">JPEG / PNG / WebP / GIF · 最大 8 MB</div>
+          </aside>
+        </div>
+        <div class="dialog-error" id="editorError" role="alert"></div>
+        <footer class="dialog-buttons">
+          <button class="classic-button primary-command" id="saveItemBtn" type="submit">
+            <i data-lucide="save" aria-hidden="true"></i>保存档案
+          </button>
+          <button class="classic-button" type="button" data-close-editor>取消</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-overlay" id="confirmOverlay" hidden>
+    <section class="classic-dialog confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <header class="dialog-titlebar">
+        <span><span class="mini-agency-mark" aria-hidden="true"></span><strong id="confirmTitle">请确认</strong></span>
+        <button class="dialog-close" id="confirmCloseBtn" type="button" aria-label="关闭">×</button>
+      </header>
+      <div class="confirm-content">
+        <div class="confirm-icon" id="confirmIcon"><i data-lucide="shield-alert" aria-hidden="true"></i></div>
+        <div id="confirmMessage"></div>
+      </div>
+      <div class="dialog-error" id="confirmError" role="alert"></div>
+      <footer class="dialog-buttons">
+        <button class="classic-button primary-command" id="confirmActionBtn" type="button">确认</button>
+        <button class="classic-button" id="confirmCancelBtn" type="button">取消</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
